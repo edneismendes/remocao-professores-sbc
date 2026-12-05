@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+api/local.settings.json
+api/node_modules
+.DS_Store
+pipeline/.cache
+__pycache__
+pipeline/_raw/
+.venv*/
