@@ -1,0 +1,5 @@
+- [[Home]]
+- [[User guide|User-guide]]
+- [[Data pipeline|Data-pipeline]]
+- [[Vacancy chance|Vacancy-chance]]
+- [[Deployment|Deployment]]

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Remoção de professores · São Bernardo do Campo · Ednei Mendes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mapa das escolas municipais de São Bernardo do Campo para professores montarem a lista ordenada da remoção: filtros, distância por rota, chance de vaga, indicadores e exportação em Excel.">
+<meta property="og:title" content="Remoção de professores · São Bernardo do Campo">
+<meta property="og:description" content="Mapa das escolas municipais com filtros, rota a partir do CEP, chance de vaga e lista em Excel.">
+<meta name="theme-color" content="#011C40">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23011C40'/%3E%3Cpath d='M16 5c-4.4 0-8 3.4-8 7.8C8 18.6 16 27 16 27s8-8.4 8-14.2C24 8.4 20.4 5 16 5z' fill='%2305AFF2'/%3E%3Ccircle cx='16' cy='12.6' r='3.2' fill='%23011C40'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css">
+<link rel="stylesheet" href="remocao.css">
+<script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body data-tab="map">
+<div id="map" aria-label="Mapa"></div>
+
+<header id="top" class="glass">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-4.6 0-8.4 3.6-8.4 8.2C7.6 18.3 16 27.4 16 27.4s8.4-9.1 8.4-15.2C24.4 7.6 20.6 4 16 4z" fill="#05AFF2"/><path d="M11.6 12.4 16 9.6l4.4 2.8v4.4h-8.8z" fill="#011C40"/></svg>
+  <h1><span data-t="title"></span><small data-t="subtitle"></small></h1>
+  <a id="back" class="chip" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="back"></span></a>
+  <div id="langs" class="seg" role="group" data-t-title="lang"></div>
+</header>
+
+<p id="banner" class="glass" hidden></p>
+
+<!-- left: steps 1-4 -->
+<aside id="left" class="glass panel" aria-label="Filtros e lista">
+  <section class="step">
+    <h2 data-t="s1"></h2>
+    <form id="cepForm" class="row" autocomplete="postal-code">
+      <label class="sr" for="cep" data-t="cep"></label>
+      <input id="cep" inputmode="numeric" maxlength="9" placeholder="09750-000" aria-describedby="cepMsg">
+      <button class="btn primary" type="submit" data-t="cep.go"></button>
+    </form>
+    <p id="cepMsg" class="hint" data-t="cep.hint" aria-live="polite"></p>
+    <p id="homeLine" class="homeline" hidden><span id="homeTxt"></span> <button type="button" id="homeClear" class="link" data-t="home.clear"></button></p>
+  </section>
+
+  <section class="step">
+    <h2 data-t="s2"></h2>
+    <div class="field"><span class="lbl" data-t="f.region"></span><div id="fRegion" class="chips"></div></div>
+    <div class="field"><span class="lbl" data-t="f.integral"></span><div class="seg" data-f="integral"><button data-v="all" data-t="f.all"></button><button data-v="yes" data-t="f.yes"></button><button data-v="no" data-t="f.no"></button></div></div>
+    <div class="field"><span class="lbl" data-t="f.creche"></span><div class="seg" data-f="creche"><button data-v="all" data-t="f.all"></button><button data-v="only" data-t="f.only"></button><button data-v="has" data-t="f.has"></button><button data-v="none" data-t="f.none"></button></div></div>
+    <div class="field"><span class="lbl" data-t="f.balsa"></span><div class="seg" data-f="balsa"><button data-v="all" data-t="f.all"></button><button data-v="yes" data-t="f.yes"></button><button data-v="no" data-t="f.no"></button></div></div>
+    <div class="field"><label class="lbl" for="fRooms"><span data-t="f.rooms"></span> <b id="fRoomsV"></b></label><input id="fRooms" type="range" min="0" max="20" step="1" value="0"></div>
+    <div class="field"><label class="lbl" for="fDist"><span data-t="f.dist"></span> <b id="fDistV"></b></label><input id="fDist" type="range" min="1" max="40" step="1" value="40"></div>
+    <div class="field"><label class="lbl" for="fProb"><span data-t="f.prob"></span> <b id="fProbV"></b></label><input id="fProb" type="range" min="0" max="90" step="5" value="0"></div>
+    <p class="hint"><span id="fCount"></span> · <button type="button" id="fReset" class="link" data-t="f.reset"></button></p>
+  </section>
+
+  <section class="step">
+    <h2 data-t="s3"></h2>
+    <div id="weights"></div>
+    <label class="lbl" for="crit" data-t="crit"></label>
+    <textarea id="crit" rows="2" maxlength="400" data-t-ph="crit.ph"></textarea>
+    <div class="row wrap">
+      <button type="button" id="rankGo" class="btn primary" data-t="rank.go"></button>
+      <button type="button" id="rankAi" class="btn ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z M18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg><span data-t="rank.ai"></span></button>
+    </div>
+    <p class="hint" data-t="rank.rule"></p>
+    <p id="aiOut" class="aiout" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="step" id="listStep">
+    <h2 id="listTitle"></h2>
+    <input id="listSearch" type="search" data-t-ph="list.search">
+    <ol id="list" class="list"></ol>
+    <p id="listEmpty" class="hint" data-t="list.empty"></p>
+    <button type="button" id="xlsx" class="btn primary wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 17v2.5h16V17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="xlsx"></span></button>
+    <details class="vagas">
+      <summary data-t="vagas"></summary>
+      <p class="hint" data-t="vagas.hint"></p>
+      <textarea id="vagasTxt" rows="4" placeholder="35912345;2"></textarea>
+      <div class="row"><button type="button" id="vagasGo" class="btn" data-t="vagas.apply"></button><button type="button" id="vagasClear" class="link" data-t="vagas.clear"></button></div>
+      <p id="vagasMsg" class="hint"></p>
+    </details>
+  </section>
+</aside>
+
+<!-- map controls -->
+<div id="layers" class="glass">
+  <label><span data-t="m.color"></span>
+    <select id="colorBy"><option value="prob" data-t="m.c.prob"></option><option value="region" data-t="m.c.region"></option></select></label>
+  <label><span data-t="m.choro"></span>
+    <select id="choro"><option value="off" data-t="m.ch.off"></option><option value="renda" data-t="m.ch.renda"></option><option value="alfab" data-t="m.ch.alfab"></option><option value="pop" data-t="m.ch.pop"></option></select></label>
+  <label class="check"><input type="checkbox" id="names" checked> <span data-t="m.names"></span></label>
+  <div id="legend" class="legend"></div>
+</div>
+
+<!-- right: indicators -->
+<aside id="right" class="glass panel" aria-label="Indicadores">
+  <h2 data-t="ind"></h2>
+  <section class="card">
+    <h3 data-t="ind.city"></h3>
+    <div class="kpi-alfa">
+      <div class="row between"><span data-t="ind.alfa"></span><b id="alfaV"></b></div>
+      <div class="bar" role="img" id="alfaBar"><i id="alfaFill"></i><em id="alfaMeta"></em></div>
+      <p class="hint" id="alfaD"></p>
+      <p class="meta"><span data-t="ind.meta"></span>: <b id="alfaMetaV"></b></p>
+    </div>
+    <div class="kpi-ideb">
+      <span data-t="ind.ideb"></span>
+      <div class="ideb"><b id="idebN"></b><i>×</i><b id="idebP"></b><i>=</i><strong id="idebV"></strong></div>
+      <p class="hint" data-t="ind.ideb.d"></p>
+    </div>
+  </section>
+  <section class="card">
+    <h3 data-t="ind.sel"></h3>
+    <div id="kpis" class="kpis"></div>
+  </section>
+  <section class="card">
+    <h3 data-t="ind.region"></h3>
+    <div id="regionBars" class="bars"></div>
+  </section>
+  <section class="card" id="schoolCard">
+    <h3 data-t="ind.school"></h3>
+    <div id="school"><p class="hint" data-t="ind.pick"></p></div>
+  </section>
+  <details class="card how"><summary data-t="how"></summary><p data-t="how.t"></p></details>
+  <p class="src" data-t="src"></p>
+</aside>
+
+<nav id="tabs" class="glass" aria-label="Seções">
+  <button data-tab="filters" data-t="tab.filters"></button>
+  <button data-tab="map" data-t="tab.map"></button>
+  <button data-tab="list" data-t="tab.list"></button>
+  <button data-tab="ind" data-t="tab.ind"></button>
+</nav>
+
+<script src="remocao.js"></script>
+</body>
+</html>
