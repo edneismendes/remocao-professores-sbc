@@ -17,11 +17,16 @@
   var RENDA_COLOR = ['#1E4FA8', '#2E86DE', '#05AFF2', '#05DBF2', '#C8F7FF'];   // school dots by income quintile
   var CRIME_COLOR = ['#FFE08A', '#FDB863', '#F4845F', '#E3513D', '#B5172E'];  // neighbourhoods by crime level 1-5
   var STORE = 'remocao-sbc.v1';
+  var DAYS = ['seg', 'ter', 'qua', 'qui', 'sex'];
+  var G_SCORE = { h: { bom: 1, medio: 0.5, ruim: 0 }, a: { nao: 1, depende: 0.5, sim: 0 }, f: { nao: 1, depende: 0.5, sim: 0 } };
+  function defFilters() {
+    return { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0, renda: 0, crime: 'all', hum: 'all', abon: 'all', fam: 'all', htpc: [] };
+  }
 
   var S = {
     schools: [], byId: {}, meta: {}, home: null, homeLabel: '', dist: {}, distMode: null,
-    f: { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0, renda: 0, crime: 'all' },
-    w: { dist: 3, prob: 3, ideb: 2, size: 0 }, crit: '', order: [], notes: {}, summary: '', vagas: {}, sel: null, key: null,
+    f: defFilters(),
+    w: { dist: 3, prob: 3, ideb: 2, size: 0, gestao: 2 }, crit: '', order: [], notes: {}, summary: '', vagas: {}, sel: null, key: null,
     colorBy: 'prob', choro: 'off', names: true, regionsOn: true, crime: 'off',
     tr: { schools: 0, choro: 40, regions: 50, crime: 40 }   // transparency (%) of each map layer
   };
@@ -34,11 +39,14 @@
     } catch (e) { /* storage full or blocked */ }
   }
   function restore() {
+    var f0 = S.f, w0 = S.w;
     try { var o = JSON.parse(localStorage.getItem(STORE) || 'null'); if (o) Object.keys(o).forEach(function (k) { if (o[k] != null) S[k] = o[k]; }); } catch (e) { /* ignore */ }
+    // lists saved before a filter or weight existed keep their choices and get the new ones at default
+    S.f = Object.assign({}, f0, S.f); S.w = Object.assign({}, w0, S.w);
   }
 
   // ------------------------------------------------------------------------------------------- indicators
-  var inseStats = { m: 0, sd: 1 }, idebRange = [0, 10], roomsMax = 1, rendaMax = 0, rendaStops = [1500, 2500, 4000, 6500], hasCrime = false;
+  var inseStats = { m: 0, sd: 1 }, idebRange = [0, 10], roomsMax = 1, rendaMax = 0, rendaStops = [1500, 2500, 4000, 6500], hasCrime = false, hasGestao = false, nGestao = 0;
   function rendaLevel(v) { var i = 0; while (i < 4 && v >= rendaStops[i]) i++; return i; }
   function crimeLevel(s) { return S.crime === 't' ? s.crimeLvT : s.crimeLvN; }
   function stats() {
@@ -55,6 +63,7 @@
     rendaMax = r.length ? r[r.length - 1] : 0;
     if (r.length > 10) rendaStops = [0.2, 0.4, 0.6, 0.8].map(function (q) { return r[Math.floor(q * (r.length - 1))]; });
     hasCrime = S.schools.some(function (s) { return s.crimeLvN != null; });
+    nGestao = S.schools.filter(function (s) { return s.g; }).length; hasGestao = nGestao > 0;
   }
   function ideb(s) { return s.idebAI != null ? s.idebAI : s.idebAF != null ? s.idebAF : null; }
 
@@ -85,7 +94,22 @@
     if (f.prob && chance(s).p * 100 < f.prob) return false;
     if (f.renda && (s.renda == null || s.renda < f.renda)) return false;
     if (f.crime !== 'all' && hasCrime) { var cl = crimeLevel(s); if (cl != null && cl > +f.crime) return false; }
+    if (hasGestao) {
+      // teachers' reports: "avoid bad" drops only schools reported bad; "good only" keeps only schools reported good
+      var g = s.g || {};
+      if (!gOk(f.hum, g.h, 'ruim', 'bom') || !gOk(f.abon, g.a, 'sim', 'nao') || !gOk(f.fam, g.f, 'sim', 'nao')) return false;
+      if (f.htpc.length && g.d && g.d.length && !g.d.some(function (d) { return f.htpc.indexOf(d) >= 0; })) return false;
+    }
     return true;
+  }
+
+  function gOk(mode, v, bad, good) { return mode === 'notbad' ? v !== bad : mode === 'good' ? v === good : true; }
+  // 0-1 from the three management answers; unknown answers count as neutral (0.5), and a team about to change
+  // pulls the humane-management rating halfway back to neutral
+  function gestaoScore(s) {
+    var g = s.g; if (!g) return 0.5;
+    var h = g.h ? G_SCORE.h[g.h] : 0.5; if (g.muda) h = (h + 0.5) / 2;
+    return (h + (g.a ? G_SCORE.a[g.a] : 0.5) + (g.f ? G_SCORE.f[g.f] : 0.5)) / 3;
   }
 
   function score(s) {
@@ -97,6 +121,7 @@
     if (w.prob) { sum += w.prob * chance(s).p; tot += w.prob; }
     if (w.ideb) { var i = ideb(s); sum += w.ideb * (i == null ? 0.5 : (i - idebRange[0]) / ((idebRange[1] - idebRange[0]) || 1)); tot += w.ideb; }
     if (w.size) { sum += w.size * (s.salas || 0) / roomsMax; tot += w.size; }
+    if (w.gestao && hasGestao) { sum += w.gestao * gestaoScore(s); tot += w.gestao; }
     return tot ? sum / tot : 0;
   }
 
@@ -131,8 +156,14 @@
   function load() {
     return Promise.all([
       fetch(CFG.dataUrl + 'escolas.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch(CFG.dataUrl + 'meta.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
-    ]).then(function (res) { S.schools = res[0]; S.meta = res[1] || {}; })
+      fetch(CFG.dataUrl + 'meta.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch(CFG.dataUrl + 'gestao.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (res) {
+      S.schools = res[0]; S.meta = res[1] || {};
+      var g = res[2] && res[2].schools || {};   // teachers' reports on management and HTPC (build_gestao.py), optional
+      S.schools.forEach(function (s) { if (g[s.id]) s.g = g[s.id]; });
+      S.meta.gestao = res[2] ? { source: res[2].source, updated: res[2].updated } : null;
+    })
       .catch(function () { S.schools = demoData(); S.meta = { demo: true }; });
   }
 
@@ -440,6 +471,9 @@
     $('fProbV').textContent = S.f.prob ? '≥ ' + S.f.prob + '%' : t('f.any');
     $('fRendaV').textContent = S.f.renda ? 'R$ ' + nf(S.f.renda) : t('f.any');
     $('fCrimeF').hidden = !hasCrime;
+    $('fGestao').hidden = !hasGestao;
+    $('fGestaoN').textContent = t('f.g.n', { n: nGestao });
+    document.querySelectorAll('#fHtpc button').forEach(function (b) { b.setAttribute('aria-pressed', String(S.f.htpc.indexOf(b.dataset.d) >= 0)); });
     document.querySelectorAll('.seg[data-f] button').forEach(function (b) { b.setAttribute('aria-pressed', String(S.f[b.parentNode.dataset.f] === b.dataset.v)); });
     document.querySelectorAll('#fRegion button').forEach(function (b) { b.setAttribute('aria-pressed', String(S.f.regions.indexOf(b.dataset.r) >= 0)); });
   }
@@ -482,11 +516,29 @@
       '<dt>' + esc(t('sc.renda')) + '</dt><dd>' + (s.renda != null ? 'R$ ' + nf(s.renda) : '–') + '</dd>' +
       (s.crimeN != null ? '<dt>' + esc(t('sc.crime')) + '</dt><dd>' + esc(s.bairroSsp || '') + ': ' + nf(s.crimeN) + ' ' + esc(t('cr.reports')) +
         (s.crimeT != null ? ' · ' + nf(s.crimeT, 1) + ' ' + esc(t('cr.rate')) : '') + ' (' + esc(t('cl.' + (crimeLevel(s) || s.crimeLvN))) + ')</dd>' : '') +
-      '<dt>' + esc(t('sc.dist')) + '</dt><dd>' + esc(distText(s)) + '</dd></dl>' +
+      '<dt>' + esc(t('sc.dist')) + '</dt><dd>' + esc(distText(s)) + '</dd></dl>' + gestaoCard(s) +
       (S.notes[s.id] ? '<p class="aiout">' + esc(S.notes[s.id]) + '</p>' : '') +
       '<div class="acts">' + (pos ? '<span class="tag">' + esc(t('sc.pos', { p: pos })) + '</span>' : '') +
       (S.home ? '<button class="btn" data-act="route">' + esc(t('sc.route')) + '</button>' : '') +
       (pos ? '<button class="btn" data-act="first">' + esc(t('sc.first')) + '</button><button class="btn" data-act="last">' + esc(t('sc.last')) + '</button>' : '') + '</div>';
+  }
+
+  function htpcText(g) {
+    if (!g || !g.d || !g.d.length) return t('nodata');
+    return g.d.map(function (d) { return t('d.' + d); }).join(', ') + (g.mo ? ' · ' + t('htpc.' + g.mo) : '');
+  }
+  function gestaoCard(s) {
+    if (!hasGestao) return '';
+    var g = s.g;
+    if (!g) return '<div class="gest"><h5>' + esc(t('g.title')) + '</h5><p class="hint">' + esc(t('g.none')) + '</p></div>';
+    var v = function (k, x) { return x ? '<span class="gv ' + esc(k + '-' + x) + '">' + esc(t('g.' + k + '.' + x)) + '</span>' : esc(t('nodata')); };
+    var note = g.n && (g.n[RI.lang] || g.n.pt);
+    return '<div class="gest"><h5>' + esc(t('g.title')) + '</h5><dl>' +
+      '<dt>' + esc(t('f.hum')) + '</dt><dd>' + v('h', g.h) + (g.muda ? ' <span class="tag">' + esc(t('g.muda')) + '</span>' : '') + '</dd>' +
+      '<dt>' + esc(t('f.abon')) + '</dt><dd>' + v('a', g.a) + '</dd>' +
+      '<dt>' + esc(t('f.fam')) + '</dt><dd>' + v('f', g.f) + '</dd>' +
+      '<dt>' + esc(t('f.htpc')) + '</dt><dd>' + esc(htpcText(g)) + '</dd></dl>' +
+      (note ? '<p class="gnote">' + esc(note) + '</p>' : '') + '<p class="hint">' + esc(t('g.src')) + '</p></div>';
   }
 
   var dragFrom = null;
@@ -523,11 +575,13 @@
     $('aiOut').hidden = false; $('aiOut').textContent = t('rank.ai.busy', { n: base.length });
     var payload = {
       lang: RI.lang, criteria: S.crit, weights: S.w,
-      filters: { regions: S.f.regions, integral: S.f.integral, creche: S.f.creche, afterFerry: S.f.balsa, minClassrooms: S.f.rooms, maxKm: S.home ? S.f.dist : null, minChance: S.f.prob, minIncome: S.f.renda || null, maxCrimeLevel: S.f.crime === 'all' ? null : +S.f.crime },
+      filters: { regions: S.f.regions, integral: S.f.integral, creche: S.f.creche, afterFerry: S.f.balsa, minClassrooms: S.f.rooms, maxKm: S.home ? S.f.dist : null, minChance: S.f.prob, minIncome: S.f.renda || null, maxCrimeLevel: S.f.crime === 'all' ? null : +S.f.crime,
+        humaneManagement: S.f.hum, refusesLeave: S.f.abon, sidesWithFamilies: S.f.fam, htpcDays: S.f.htpc },
       schools: base.map(function (id) {
         var s = S.byId[id], d = S.dist[id];
         return { id: id, name: s.nome, region: RI.region(s.regiao), km: d ? Math.round(d.km * 10) / 10 : null, min: d && d.min != null ? Math.round(d.min) : null, chance: Math.round(chance(s).p * 100),
           ideb: ideb(s), inse: s.inse, fullTime: !!s.integral, dayCare: !!s.creche, dayCareOnly: !!s.soCreche, afterFerry: !!s.posBalsa, classrooms: s.salas, teachers: s.docentes, income: s.renda, crimeLevel: crimeLevel(s),
+          management: s.g ? { humane: s.g.h, changing: !!s.g.muda, refusesLeave: s.g.a, sidesWithFamilies: s.g.f, htpcDays: s.g.d.join(','), htpcMode: s.g.mo, note: s.g.n && s.g.n.en } : null,
           stages: [s.creche && 'creche', s.pre && 'pre', s.fundAI && 'early', s.fundAF && 'final', s.eja && 'eja'].filter(Boolean).join(','), match: matches(s), ruleRank: base.indexOf(id) + 1 };
       })
     };
@@ -573,7 +627,7 @@
       var wb = new ExcelJS.Workbook(); wb.creator = 'Remoção SBC'; wb.created = new Date();
       var ws = wb.addWorksheet(t('x.sheet'), { views: [{ state: 'frozen', ySplit: 3 }] });
       var cols = [['x.order', 8], ['x.code', 12], ['x.school', 44], ['x.region', 16], ['x.bairro', 22], ['x.addr', 36], ['x.km', 13], ['x.minutes', 14], ['x.prob', 14], ['x.probsrc', 16],
-        ['sc.teachers', 14], ['sc.rooms', 12], ['k.integral', 12], ['f.creche', 10], ['f.balsa', 10], ['sc.ideb', 9], ['x.inse', 9], ['x.renda', 14], ['x.crime', 16], ['x.match', 12], ['x.note', 50]];
+        ['sc.teachers', 14], ['sc.rooms', 12], ['k.integral', 12], ['f.creche', 10], ['f.balsa', 10], ['sc.ideb', 9], ['x.inse', 9], ['x.renda', 14], ['x.crime', 16], ['f.hum', 14], ['f.abon', 14], ['f.fam', 14], ['f.htpc', 18], ['x.match', 12], ['x.note', 50]];
       ws.columns = cols.map(function (c) { return { width: c[1] }; });
       ws.mergeCells(1, 1, 1, cols.length); ws.getCell('A1').value = t('title');
       ws.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } }; ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF011C40' } };
@@ -584,8 +638,10 @@
       hdr.height = 32;
       S.order.forEach(function (id, i) {
         var s = S.byId[id], d = S.dist[id], c = chance(s), yn = function (b) { return t(b ? 'yes' : 'no'); };
+        var gx = function (x, k) { return x.g && x.g[k] ? t('g.' + k + '.' + x.g[k]) + (k === 'h' && x.g.muda ? ' (' + t('g.muda') + ')' : '') : ''; };
         var row = ws.addRow([i + 1, s.id, s.nome, RI.region(s.regiao), s.bairro, s.endereco, d ? Math.round(d.km * 10) / 10 : null, d && d.min != null ? Math.round(d.min) : null,
-          Math.round(c.p * 100), t(c.official ? 'x.off' : 'x.est'), s.docentes, s.salas, yn(s.integral), yn(s.creche), yn(s.posBalsa), ideb(s), s.inse, s.renda != null ? s.renda : null, s.crimeN != null ? s.crimeN : null, yn(matches(s)), S.notes[id] || '']);
+          Math.round(c.p * 100), t(c.official ? 'x.off' : 'x.est'), s.docentes, s.salas, yn(s.integral), yn(s.creche), yn(s.posBalsa), ideb(s), s.inse, s.renda != null ? s.renda : null, s.crimeN != null ? s.crimeN : null,
+          gx(s, 'h'), gx(s, 'a'), gx(s, 'f'), s.g ? htpcText(s.g) : '', yn(matches(s)), S.notes[id] || '']);
         if (i % 2) row.eachCell(function (cell) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F7FD' } }; });
       });
       ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: cols.length } };
@@ -594,7 +650,8 @@
       var f = S.f, yn3 = function (v) { return { all: t('f.all'), yes: t('f.yes'), no: t('f.no'), only: t('f.only'), has: t('f.has'), none: t('f.none') }[v]; };
       [[t('x.home'), S.homeLabel || '–'], [t('x.filters'), ''], [t('f.region'), f.regions.length ? f.regions.map(RI.region).join(', ') : t('f.all')], [t('f.integral'), yn3(f.integral)],
         [t('f.creche'), yn3(f.creche)], [t('f.balsa'), yn3(f.balsa)], [t('f.rooms'), f.rooms ? '≥ ' + f.rooms : t('f.any')], [t('f.dist'), S.home && f.dist < 40 ? '≤ ' + f.dist + ' km' : t('f.any')],
-        [t('f.prob'), f.prob ? '≥ ' + f.prob + '%' : t('f.any')], [t('x.weights'), ''], [t('w.dist'), S.w.dist], [t('w.prob'), S.w.prob], [t('w.ideb'), S.w.ideb], [t('w.size'), S.w.size],
+        [t('f.prob'), f.prob ? '≥ ' + f.prob + '%' : t('f.any')], [t('f.hum'), t('f.g.' + f.hum)], [t('f.abon'), t('f.g.' + f.abon)], [t('f.fam'), t('f.g.' + f.fam)],
+        [t('f.htpc'), f.htpc.length ? f.htpc.map(function (d) { return t('d.' + d); }).join(', ') : t('f.any')], [t('x.weights'), ''], [t('w.dist'), S.w.dist], [t('w.prob'), S.w.prob], [t('w.ideb'), S.w.ideb], [t('w.size'), S.w.size], [t('w.gestao'), S.w.gestao],
         [t('crit'), S.crit || '–'], [t('x.ai'), S.summary || '–']].forEach(function (r) {
         var row = wc.addRow(r); if (r[1] === '') row.font = { bold: true, color: { argb: 'FF035AA6' } };
         row.getCell(2).alignment = { wrapText: true, vertical: 'top' };
@@ -654,11 +711,18 @@
       $(p[0]).addEventListener('input', function () { S.f[p[1]] = +this.value; save(); renderAll(); });
     });
     $('fReset').addEventListener('click', function () {
-      S.f = { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0, renda: 0, crime: 'all' };
+      S.f = defFilters();
       $('fRooms').value = 0; $('fDist').value = 40; $('fProb').value = 0; $('fRenda').value = 0; save(); renderAll();
     });
 
-    $('weights').innerHTML = ['dist', 'prob', 'ideb', 'size'].map(function (k) {
+    $('fHtpc').innerHTML = DAYS.map(function (d) { return '<button data-d="' + d + '">' + esc(t('d.' + d)) + '</button>'; }).join('');
+    $('fHtpc').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var i = S.f.htpc.indexOf(b.dataset.d); if (i < 0) S.f.htpc.push(b.dataset.d); else S.f.htpc.splice(i, 1);
+      save(); renderAll();
+    });
+
+    $('weights').innerHTML = ['dist', 'prob', 'ideb', 'size'].concat(hasGestao ? ['gestao'] : []).map(function (k) {
       return '<label class="wt"><span>' + esc(t('w.' + k)) + '</span><input type="range" min="0" max="5" step="1" value="' + S.w[k] + '" data-w="' + k + '" aria-label="' + esc(t('w.' + k)) + '"><output>' + S.w[k] + '</output></label>';
     }).join('');
     $('weights').addEventListener('input', function (e) { var k = e.target.dataset.w; if (!k) return; S.w[k] = +e.target.value; e.target.nextElementSibling.textContent = S.w[k]; save(); });

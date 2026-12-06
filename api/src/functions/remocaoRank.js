@@ -8,23 +8,27 @@ const { app } = require('@azure/functions');
 const LANG = { en: 'English', pt: 'Brazilian Portuguese', es: 'Spanish' };
 
 const SYSTEM = (lang) => `You help a municipal teacher in São Bernardo do Campo (Brazil) build the ranked list of schools for the annual internal transfer ("remoção"). The teacher must rank ALL schools, from 1 to the last.
-You receive JSON with the teacher's criteria (free text, may be empty), weights from 0 to 5 (dist = closeness to home, prob = vacancy chance, ideb = school Ideb, size = more classrooms), filters, and one entry per school: id, name, region, km and min (driving distance and time from home, null if unknown), chance (estimated vacancy chance in %, an estimate, not official), ideb, inse (school socioeconomic index), fullTime, dayCare, dayCareOnly, afterFerry (beyond the Billings ferry), classrooms, teachers, income (mean income of household heads in the school's census tract, R$), crimeLevel (1 very low to 5 very high: police reports in the school's neighbourhood, a count of reports, not a risk rate; null if unknown), stages, match (meets the filters), ruleRank (order from the weights).
+You receive JSON with the teacher's criteria (free text, may be empty), weights from 0 to 5 (dist = closeness to home, prob = vacancy chance, ideb = school Ideb, size = more classrooms, gestao = well-rated school management), filters, and one entry per school: id, name, region, km and min (driving distance and time from home, null if unknown), chance (estimated vacancy chance in %, an estimate, not official), ideb, inse (school socioeconomic index), fullTime, dayCare, dayCareOnly, afterFerry (beyond the Billings ferry), classrooms, teachers, income (mean income of household heads in the school's census tract, R$), crimeLevel (1 very low to 5 very high: police reports in the school's neighbourhood, a count of reports, not a risk rate; null if unknown), management (teachers' unofficial reports, null for most schools: humane = bom/medio/ruim, changing = the team changes next year, refusesLeave = whether management refuses leave days 'abonada' nao/depende/sim, sidesWithFamilies = nao/depende/sim, htpcDays = weekday(s) of the weekly HTPC meeting seg/ter/qua/qui/sex, htpcMode, note), stages, match (meets the filters), ruleRank (order from the weights).
 Reply with ONLY minified JSON, no markdown: {"summary": string, "order": [id, ...], "notes": {"id": string}}.
 Rules: "order" must contain every id exactly once. Schools with match=true come before match=false unless the free-text criteria clearly say otherwise. Start from ruleRank and move schools only when the free-text criteria justify it. Write "summary" (at most 60 words) and notes in ${LANG[lang] || 'Brazilian Portuguese'}; give notes (at most 14 words, factual, from the numbers) only for the first 15 schools. Remind in the summary that the vacancy chance is an estimate and the official vacancy list prevails. Never invent data or rules of the official process.`;
 
 const clean = (v, n) => String(v ?? '').slice(0, n);
 const numOrNull = v => (Number.isFinite(+v) && v !== null && v !== '' ? +v : null);
+const mgmt = m => (m && typeof m === 'object' ? {
+  humane: clean(m.humane, 8) || null, changing: !!m.changing, refusesLeave: clean(m.refusesLeave, 8) || null, sidesWithFamilies: clean(m.sidesWithFamilies, 8) || null,
+  htpcDays: clean(m.htpcDays, 24), htpcMode: clean(m.htpcMode, 12) || null, note: clean(m.note, 300),
+} : null);
 
 function input(b) {
   const schools = (Array.isArray(b.schools) ? b.schools : []).slice(0, 400).map(s => ({
     id: clean(s.id, 16), name: clean(s.name, 70), region: clean(s.region, 24), km: numOrNull(s.km), min: numOrNull(s.min), chance: numOrNull(s.chance),
     ideb: numOrNull(s.ideb), inse: numOrNull(s.inse), fullTime: !!s.fullTime, dayCare: !!s.dayCare, dayCareOnly: !!s.dayCareOnly, afterFerry: !!s.afterFerry,
-    classrooms: numOrNull(s.classrooms), teachers: numOrNull(s.teachers), income: numOrNull(s.income), crimeLevel: numOrNull(s.crimeLevel), stages: clean(s.stages, 40), match: !!s.match, ruleRank: numOrNull(s.ruleRank),
+    classrooms: numOrNull(s.classrooms), teachers: numOrNull(s.teachers), income: numOrNull(s.income), crimeLevel: numOrNull(s.crimeLevel), management: mgmt(s.management), stages: clean(s.stages, 40), match: !!s.match, ruleRank: numOrNull(s.ruleRank),
   }));
   const w = b.weights || {};
   return { schools, payload: JSON.stringify({
     criteria: clean(b.criteria, 400),
-    weights: { dist: numOrNull(w.dist), prob: numOrNull(w.prob), ideb: numOrNull(w.ideb), size: numOrNull(w.size) },
+    weights: { dist: numOrNull(w.dist), prob: numOrNull(w.prob), ideb: numOrNull(w.ideb), size: numOrNull(w.size), gestao: numOrNull(w.gestao) },
     filters: JSON.parse(JSON.stringify(b.filters || {}, (k, v) => (typeof v === 'string' ? v.slice(0, 40) : v))),
     schools,
   }) };

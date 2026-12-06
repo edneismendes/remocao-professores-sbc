@@ -113,6 +113,33 @@
     'lv.high': ['alta', 'high', 'alta'], 'lv.mid': ['média', 'medium', 'media'], 'lv.low': ['baixa', 'low', 'baja'],
     'nodata': ['sem dado', 'no data', 'sin dato'],
 
+    // management and HTPC (teachers' reports, data/gestao.json)
+    'f.g.head': ['Gestão e HTPC (relatos de professores)', 'Management and HTPC (teachers\' reports)', 'Gestión y HTPC (relatos de docentes)'],
+    'f.g.n': ['· {n} escolas com relato', '· {n} schools reported', '· {n} escuelas con relato'],
+    'f.g.all': ['Todas', 'All', 'Todas'], 'f.g.notbad': ['Evitar ruins', 'Avoid bad', 'Evitar malas'], 'f.g.good': ['Só boas', 'Good only', 'Solo buenas'],
+    'f.g.hint': ['"Evitar ruins" tira só as escolas com relato negativo; "Só boas" deixa só as com relato positivo. Escolas sem relato ficam em "Evitar ruins" e no HTPC.', '"Avoid bad" drops only schools with a negative report; "Good only" keeps only schools with a positive one. Schools without reports stay under "Avoid bad" and in the HTPC filter.', '"Evitar malas" quita solo las escuelas con relato negativo; "Solo buenas" deja solo las de relato positivo. Las escuelas sin relato quedan en "Evitar malas" y en el HTPC.'],
+    'f.hum': ['Gestão humanizada', 'Humane management', 'Gestión humanizada'],
+    'f.hum.notbad': ['Tirar as gestões descritas como não humanizadas', 'Drop management described as not humane', 'Quitar las gestiones descritas como no humanizadas'],
+    'f.hum.good': ['Só gestões descritas como humanizadas', 'Only management described as humane', 'Solo gestiones descritas como humanizadas'],
+    'f.abon': ['Gestão indefere abonada', 'Management refuses leave days (abonada)', 'La gestión niega la abonada'],
+    'f.abon.notbad': ['Tirar as que indeferem abonada', 'Drop schools that refuse leave days', 'Quitar las que niegan la abonada'],
+    'f.abon.good': ['Só as que não indeferem abonada', 'Only schools that do not refuse leave days', 'Solo las que no niegan la abonada'],
+    'f.fam': ['Gestão dá preferência à família', 'Management sides with families', 'La gestión prefiere a la familia'],
+    'f.fam.notbad': ['Tirar as que ficam do lado da família', 'Drop schools that side with families', 'Quitar las que se ponen del lado de la familia'],
+    'f.fam.good': ['Só as que não tomam o lado da família', 'Only schools that do not side with families', 'Solo las que no toman el lado de la familia'],
+    'f.htpc': ['Dia do HTPC', 'HTPC day', 'Día del HTPC'],
+    'f.htpc.f': ['Dia do HTPC: posso nos dias marcados (nenhum = qualquer)', 'HTPC day: I can attend on the ticked days (none = any)', 'Día del HTPC: puedo en los días marcados (ninguno = cualquiera)'],
+    'd.seg': ['Seg', 'Mon', 'Lun'], 'd.ter': ['Ter', 'Tue', 'Mar'], 'd.qua': ['Qua', 'Wed', 'Mié'], 'd.qui': ['Qui', 'Thu', 'Jue'], 'd.sex': ['Sex', 'Fri', 'Vie'],
+    'htpc.online': ['online', 'online', 'en línea'], 'htpc.misto': ['online e presencial', 'online and in person', 'en línea y presencial'], 'htpc.presencial': ['presencial', 'in person', 'presencial'],
+    'w.gestao': ['Gestão bem avaliada (relatos)', 'Well-rated management (reports)', 'Gestión bien valorada (relatos)'],
+    'g.title': ['Gestão e HTPC · relatos de professores', 'Management and HTPC · teachers\' reports', 'Gestión y HTPC · relatos de docentes'],
+    'g.none': ['Ainda sem relato sobre esta escola.', 'No reports about this school yet.', 'Aún no hay relatos sobre esta escuela.'],
+    'g.src': ['Opiniões de professores reunidas no levantamento "Remoção 2026"; não é dado oficial e pode mudar com a troca de gestão.', 'Teachers\' opinions gathered in the "Remoção 2026" survey; not official data, and it may change with a new management team.', 'Opiniones de docentes reunidas en el relevamiento "Remoção 2026"; no es un dato oficial y puede cambiar con una nueva gestión.'],
+    'g.muda': ['gestão vai mudar', 'team changing', 'la gestión cambiará'],
+    'g.h.bom': ['sim', 'yes', 'sí'], 'g.h.medio': ['em parte', 'partly', 'en parte'], 'g.h.ruim': ['não', 'no', 'no'],
+    'g.a.nao': ['não / raramente', 'no / rarely', 'no / rara vez'], 'g.a.depende': ['depende', 'it depends', 'depende'], 'g.a.sim': ['sim', 'yes', 'sí'],
+    'g.f.nao': ['não, é imparcial', 'no, even-handed', 'no, es imparcial'], 'g.f.depende': ['depende', 'it depends', 'depende'], 'g.f.sim': ['sim', 'yes', 'sí'],
+
     // right panel
     'ind': ['Indicadores', 'Indicators', 'Indicadores'],
     'ind.city': ['São Bernardo do Campo · rede municipal', 'São Bernardo do Campo · municipal network', 'São Bernardo do Campo · red municipal'],
@@ -147,7 +174,7 @@
     'how.t': ['Indicador próprio, uma estimativa e não um dado oficial. Vagas esperadas = professores atuais × taxa de rotatividade (8% ao ano, ×1,6 no pós-balsa, ×1,3 no Riacho Grande, ×1,1 em tempo integral). A procura sobe em escolas centrais e de Inse mais alto, e cai no pós-balsa. Chance = 1 − e^(−vagas esperadas ÷ (2,5 × procura)). Com a lista oficial de vagas da Smed, a chance passa a usar as vagas reais.',
       'Our own indicator: an estimate, not official data. Expected openings = current teachers × turnover rate (8% a year, ×1.6 beyond the ferry, ×1.3 in Riacho Grande, ×1.1 in full-time schools). Demand rises in central and higher-Inse schools and falls beyond the ferry. Chance = 1 − e^(−expected openings ÷ (2.5 × demand)). With the official Smed vacancy list, the chance uses the real vacancies.',
       'Indicador propio: una estimación, no un dato oficial. Vacantes esperadas = docentes actuales × tasa de rotación (8% al año, ×1,6 tras el ferry, ×1,3 en Riacho Grande, ×1,1 en jornada completa). La demanda sube en escuelas céntricas y de Inse más alto y baja tras el ferry. Probabilidad = 1 − e^(−vacantes esperadas ÷ (2,5 × demanda)). Con la lista oficial de la Smed se usan las vacantes reales.'],
-    'src': ['Fontes: INEP (Censo Escolar 2024, Ideb 2023, Inse/Saeb), IBGE (Censo 2022 por setor censitário), Azure Maps (endereços e rotas). Projeto pessoal, sem vínculo com a Prefeitura.', 'Sources: INEP (School Census 2024, Ideb 2023, Inse/Saeb), IBGE (Census 2022 by tract), Azure Maps (addresses and routes). Personal project, not affiliated with the City.', 'Fuentes: INEP (Censo Escolar 2024, Ideb 2023, Inse/Saeb), IBGE (Censo 2022 por sector), Azure Maps (direcciones y rutas). Proyecto personal, sin vínculo con la Alcaldía.'],
+    'src': ['Fontes: INEP (Censo Escolar 2024, Ideb 2023, Inse/Saeb), IBGE (Censo 2022 por setor censitário), Azure Maps (endereços e rotas), relatos de professores sobre gestão e HTPC (levantamento Remoção 2026, não oficial). Projeto pessoal, sem vínculo com a Prefeitura.', 'Sources: INEP (School Census 2024, Ideb 2023, Inse/Saeb), IBGE (Census 2022 by tract), Azure Maps (addresses and routes), teachers’ reports on management and HTPC (Remoção 2026 survey, unofficial). Personal project, not affiliated with the City.', 'Fuentes: INEP (Censo Escolar 2024, Ideb 2023, Inse/Saeb), IBGE (Censo 2022 por sector), Azure Maps (direcciones y rutas), relatos de docentes sobre gestión y HTPC (relevamiento Remoção 2026, no oficial). Proyecto personal, sin vínculo con la Alcaldía.'],
 
     // excel
     'x.sheet': ['Minha lista', 'My list', 'Mi lista'], 'x.crit': ['Critérios', 'Criteria', 'Criterios'], 'x.meth': ['Metodologia', 'Methodology', 'Metodología'],

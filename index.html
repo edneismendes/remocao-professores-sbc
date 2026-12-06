@@ -51,6 +51,14 @@
     <div class="field"><label class="lbl" for="fProb"><span data-t="f.prob"></span> <b id="fProbV"></b></label><input id="fProb" type="range" min="0" max="90" step="5" value="0"></div>
     <div class="field"><label class="lbl" for="fRenda"><span data-t="f.renda"></span> <b id="fRendaV"></b></label><input id="fRenda" type="range" min="0" max="10000" step="250" value="0"></div>
     <div class="field" id="fCrimeF"><span class="lbl" data-t="f.crime"></span><div class="seg" data-f="crime"><button data-v="all" data-t="f.all"></button><button data-v="2" data-t="f.crime2"></button><button data-v="3" data-t="f.crime3"></button><button data-v="4" data-t="f.crime4"></button></div></div>
+    <div id="fGestao" class="gfields" hidden>
+      <p class="lbl ghead"><span data-t="f.g.head"></span> <small id="fGestaoN"></small></p>
+      <div class="field"><span class="lbl" data-t="f.hum"></span><div class="seg" data-f="hum"><button data-v="all" data-t="f.g.all"></button><button data-v="notbad" data-t="f.g.notbad" data-t-title="f.hum.notbad"></button><button data-v="good" data-t="f.g.good" data-t-title="f.hum.good"></button></div></div>
+      <div class="field"><span class="lbl" data-t="f.abon"></span><div class="seg" data-f="abon"><button data-v="all" data-t="f.g.all"></button><button data-v="notbad" data-t="f.g.notbad" data-t-title="f.abon.notbad"></button><button data-v="good" data-t="f.g.good" data-t-title="f.abon.good"></button></div></div>
+      <div class="field"><span class="lbl" data-t="f.fam"></span><div class="seg" data-f="fam"><button data-v="all" data-t="f.g.all"></button><button data-v="notbad" data-t="f.g.notbad" data-t-title="f.fam.notbad"></button><button data-v="good" data-t="f.g.good" data-t-title="f.fam.good"></button></div></div>
+      <div class="field"><span class="lbl" data-t="f.htpc.f"></span><div id="fHtpc" class="chips days"></div></div>
+      <p class="hint" data-t="f.g.hint"></p>
+    </div>
     <p class="hint"><span id="fCount"></span> · <button type="button" id="fReset" class="link" data-t="f.reset"></button></p>
   </section>
 
