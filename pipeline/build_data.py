@@ -3,6 +3,7 @@
 Outputs (written to data/, or public/remocao/data/ inside the portfolio site):
   escolas.json   one record per active municipal school of São Bernardo do Campo (INEP School Census 2024)
   setores.geojson IBGE 2022 census tracts of the municipality with socioeconomic indicators (choropleth layer)
+  bairros.geojson neighbourhoods with SSP-SP police reports of the last 12 months, see build_layers.py
   regioes.geojson the 28 official school regions of the Education Department (SMED), see build_regions.py
   meta.json      sources, reference years and build date
 
@@ -37,6 +38,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_layers  # noqa: E402
 import build_regions  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -401,7 +403,9 @@ def build_tracts(args):
     ren = agg(args.setores_renda, "income")
     if ren is not None and (v := col(ren, args.col_renda)) is not None:
         props = props.merge(ren.assign(renda=v)[["CD_SETOR", "renda"]], how="left")
-    gdf = gdf[["CD_SETOR", "geometry"]].merge(props, how="left").to_crs(4326)
+    nb = next((c for c in gdf.columns if c.upper() == "NM_BAIRRO"), None)  # IBGE 2022 neighbourhood, used for the crime layer
+    gdf["bairro"] = gdf[nb].astype(str).str.strip().replace({"": None, "None": None, "nan": None}) if nb else None
+    gdf = gdf[["CD_SETOR", "bairro", "geometry"]].merge(props, how="left").to_crs(4326)
     gdf["geometry"] = gdf.geometry.simplify(0.00008, preserve_topology=True)
     for c in ("pop", "alfab", "renda"):
         if c in gdf:
@@ -420,6 +424,7 @@ def main():
     ap.add_argument("--col-renda", default="V06004", help="column with the mean income of the household head in the income table")
     ap.add_argument("--inse-year", type=int, default=2023, help="reference year of the Inse file")
     ap.add_argument("--skip-tracts", action="store_true")
+    ap.add_argument("--ssp", nargs="*", help="SSP-SP crime spreadsheets or folders (default: pipeline/_raw/ssp/)")
     ap.add_argument("--out", default=str(OUT), help=f"output folder (default: {OUT})")
     args = ap.parse_args()
     out = Path(args.out)
@@ -470,6 +475,8 @@ def main():
         "counts": {"schools": len(schools), "geocoded": sum("lat" in s for s in schools), "tracts": 0 if tracts is None else len(tracts)},
     }
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), "utf-8")
+    if (out / "setores.geojson").exists():
+        build_layers.run(out, args.ssp)  # income at each school + crime by neighbourhood (SSP-SP files in _raw/ssp/)
     log("done", meta["counts"])
 
 
