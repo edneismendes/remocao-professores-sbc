@@ -48,6 +48,12 @@ The southern land that the PDF leaves outside every region goes to the nearest o
 
 `build_data.py` runs this step at the end; to redo only it: `python pipeline/build_layers.py`.
 
+## Management and HTPC (teachers' reports)
+
+`pipeline/gestao.csv` holds, per school (INEP code), what teachers reported in the *Remoção 2026* survey: humane management (`bom` / `medio` / `ruim`), whether the team changes next year, whether management refuses leave days (*abonada*; `nao` / `depende` / `sim`), whether it sides with families in disputes (`nao` / `depende` / `sim`), the HTPC day(s) (`seg|ter|qua|qui|sex`) and format (`online` / `misto` / `presencial`), plus a short neutral note in Portuguese, English and Spanish. Free-text answers are turned into these levels by hand, and personal names are never copied. Add or edit rows and run `python pipeline/build_gestao.py`: it checks every code and value and writes `data/gestao.json`. The page works without the file.
+
+In the app, "Avoid bad" drops only schools reported bad, "Good only" keeps only schools reported good, and the HTPC day filter drops a school only when its reported days are all outside the ticked ones. The ranking weight "well-rated management" averages the three answers (yes/no = 1, it depends = 0.5, bad = 0; unknown = 0.5; a team about to change pulls the humane-management score halfway to 0.5).
+
 ## Rebuilding
 
 ```bash

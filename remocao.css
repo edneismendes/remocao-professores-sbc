@@ -172,3 +172,17 @@ input[type=range] { width: 100%; accent-color: var(--c3); }
   #tabs button[aria-current="true"] { background: linear-gradient(135deg, var(--c2), var(--c3)); color: #fff; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .chips button, .seg button { transition: background .2s, border-color .2s, color .2s; } }
+
+/* management and HTPC (teachers' reports) */
+.gfields { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.ghead { margin: 0 0 4px; }
+.ghead small { font-weight: 400; color: var(--mute); }
+.chips.days button { padding: 4px 11px; }
+.gest { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.gest h5 { margin: 0 0 6px; font-size: 12.5px; color: var(--c4); font-weight: 600; }
+#school .gest dd { text-align: right; }
+.gv { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11.5px; border: 1px solid var(--line); }
+.gv.h-bom, .gv.a-nao, .gv.f-nao { background: rgba(46, 204, 113, .18); border-color: rgba(46, 204, 113, .55); }
+.gv.h-medio, .gv.a-depende, .gv.f-depende { background: rgba(241, 196, 15, .16); border-color: rgba(241, 196, 15, .5); }
+.gv.h-ruim, .gv.a-sim, .gv.f-sim { background: rgba(231, 76, 60, .2); border-color: rgba(231, 76, 60, .6); }
+.gnote { font-size: 12px; line-height: 1.45; margin: 8px 0 0; color: var(--ink); }
