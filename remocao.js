@@ -9,8 +9,10 @@
   var nf = function (v, d) { return v == null || isNaN(v) ? '–' : Number(v).toLocaleString(RI.locale, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
   var SBC_BOUNDS = [-46.80, -23.99, -46.43, -23.62];
   var PAL = ['#011C40', '#035AA6', '#05AFF2', '#05C7F2', '#05DBF2'];
-  var REGION_ORDER = ['Centro', 'Norte', 'Leste', 'Sul', 'Oeste', 'Riacho Grande', 'Pós-balsa'];
-  var REGION_COLOR = { 'Centro': '#05DBF2', 'Norte': '#05AFF2', 'Leste': '#4F8DFF', 'Sul': '#05C7F2', 'Oeste': '#7FE7F7', 'Riacho Grande': '#2E7BD1', 'Pós-balsa': '#F2C14E', 'Sem localização': '#7a8ca3' };
+  // The 28 official school regions of the Education Department (SMED), keyed by number; names live in i18n.js.
+  var REGION_ORDER = [], REGION_COLOR = {};
+  for (var rn = 1; rn <= 28; rn++) { REGION_ORDER.push(String(rn)); REGION_COLOR[rn] = 'hsl(' + Math.round((rn * 137.508) % 360) + ',78%,' + (rn % 2 ? 60 : 70) + '%)'; }
+  var REGION_CENTRO = '7', REGION_RIACHO = '26', REGION_POS_BALSA = '28';
   var PROB_COLOR = { low: '#035AA6', mid: '#05AFF2', high: '#05DBF2' };
   var STORE = 'remocao-sbc.v1';
 
@@ -18,14 +20,14 @@
     schools: [], byId: {}, meta: {}, home: null, homeLabel: '', dist: {}, distMode: null,
     f: { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0 },
     w: { dist: 3, prob: 3, ideb: 2, size: 0 }, crit: '', order: [], notes: {}, summary: '', vagas: {}, sel: null, key: null,
-    colorBy: 'prob', choro: 'off', names: true
+    colorBy: 'prob', choro: 'off', names: true, regionsOn: true
   };
 
   // ------------------------------------------------------------------------------------------- persistence
   function save() {
     try {
       localStorage.setItem(STORE, JSON.stringify({ f: S.f, w: S.w, crit: S.crit, order: S.order, notes: S.notes, summary: S.summary, vagas: S.vagas,
-        home: S.home, homeLabel: S.homeLabel, colorBy: S.colorBy, choro: S.choro }));
+        home: S.home, homeLabel: S.homeLabel, colorBy: S.colorBy, choro: S.choro, regionsOn: S.regionsOn }));
     } catch (e) { /* storage full or blocked */ }
   }
   function restore() {
@@ -50,12 +52,12 @@
   // Own indicator (see README): expected openings from the current teaching staff and turnover, against local demand.
   function chance(s) {
     var z = s.inse != null ? (s.inse - inseStats.m) / inseStats.sd : 0;
-    var demand = Math.min(2.5, Math.max(0.4, 1 + 0.35 * z + (s.regiao === 'Centro' ? 0.3 : 0) - (s.posBalsa ? 0.4 : 0)));
+    var demand = Math.min(2.5, Math.max(0.4, 1 + 0.35 * z + (s.regiao === REGION_CENTRO ? 0.3 : 0) - (s.posBalsa ? 0.4 : 0)));
     if (S.vagas[s.id] != null) {
       var v = S.vagas[s.id];
       return { p: v <= 0 ? 0.02 : 1 - Math.exp(-1.2 * v / demand), expected: v, demand: demand, official: true };
     }
-    var rate = 0.08 * (s.posBalsa ? 1.6 : s.regiao === 'Riacho Grande' ? 1.3 : 1) * (s.integral ? 1.1 : 1);
+    var rate = 0.08 * (s.posBalsa ? 1.6 : s.regiao === REGION_RIACHO ? 1.3 : 1) * (s.integral ? 1.1 : 1);
     var exp = (s.docentes || 0) * rate;
     return { p: 1 - Math.exp(-exp / (2.5 * demand)), expected: exp, demand: demand, official: false };
   }
@@ -110,12 +112,9 @@
     return out;
   }
   function regionFallback(s) {
-    if (s.posBalsa) return 'Pós-balsa';
-    if (s.lat < -23.765) return 'Riacho Grande';
-    var dy = (s.lat + 23.6939) * 111, dx = (s.lon + 46.565) * 111 * Math.cos(s.lat * Math.PI / 180);
-    if (Math.hypot(dx, dy) < 2) return 'Centro';
-    var a = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-    return ['Norte', 'Leste', 'Sul', 'Oeste'][Math.floor(((a + 45) % 360) / 90)];
+    // demo only: a rough north-to-south band per region number
+    if (s.posBalsa) return REGION_POS_BALSA;
+    return String(Math.min(27, Math.max(1, Math.round(1 + (-23.66 - s.lat) / 0.14 * 26))));
   }
 
   function load() {
@@ -128,6 +127,7 @@
 
   // ------------------------------------------------------------------------------------------- map
   var map, dsSchools, dsHome, dsRoute, dsTracts, tractLayer, tractLine, bubbles, labels, popup, tractsLoaded = false;
+  var dsRegions, dsRegionLabels, regionFill, regionLine, regionLabel;
 
   function getKey() {
     return fetch(CFG.mapsConfigUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { S.key = j.key; return j.key; });
@@ -148,6 +148,14 @@
       tractLayer = new atlas.layer.PolygonLayer(dsTracts, null, { fillOpacity: 0.62, fillColor: 'transparent', visible: false });
       tractLine = new atlas.layer.LineLayer(dsTracts, null, { strokeColor: 'rgba(5,219,242,0.25)', strokeWidth: 0.5, visible: false });
       map.layers.add([tractLayer, tractLine], 'labels');
+      dsRegions = new atlas.source.DataSource(); dsRegionLabels = new atlas.source.DataSource();
+      map.sources.add([dsRegions, dsRegionLabels]);
+      regionFill = new atlas.layer.PolygonLayer(dsRegions, null, { fillColor: ['get', 'c'], fillOpacity: 0.22, visible: false });
+      regionLine = new atlas.layer.LineLayer(dsRegions, null, { strokeColor: 'rgba(234,246,255,0.55)', strokeWidth: ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.2], visible: false });
+      regionLabel = new atlas.layer.SymbolLayer(dsRegionLabels, null, { iconOptions: { image: 'none' }, minZoom: 10.5, visible: false,
+        textOptions: { textField: ['step', ['zoom'], ['get', 'n'], 12.5, ['get', 'l']], size: 12, font: ['SegoeUi-Bold'], color: '#EAF6FF', haloColor: '#011C40', haloWidth: 1.6, allowOverlap: false } });
+      map.layers.add([regionFill, regionLine, regionLabel], 'labels');
+      loadRegions();
       map.layers.add(new atlas.layer.LineLayer(dsRoute, null, { strokeColor: '#05DBF2', strokeWidth: 5, lineJoin: 'round', lineCap: 'round' }));
       bubbles = new atlas.layer.BubbleLayer(dsSchools, null, {
         radius: ['interpolate', ['linear'], ['zoom'], 10, ['case', ['get', 'm'], 5, 3], 15, ['case', ['get', 'm'], 11, 6]],
@@ -176,6 +184,27 @@
     });
   }
   function confirmMove() { return true; }
+
+  // official SMED regions: outline + number label, filled with the region colour when schools are coloured by region
+  var regionsGeo = null;
+  function loadRegions() {
+    (regionsGeo ? Promise.resolve(regionsGeo) : fetch(CFG.dataUrl + 'regioes.geojson').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }))
+      .then(function (g) {
+        regionsGeo = g;
+        g.features.forEach(function (f) { f.properties.c = REGION_COLOR[f.properties.regiao] || '#7a8ca3'; });
+        dsRegions.setShapes(g);
+        dsRegionLabels.setShapes(g.features.filter(function (f) { return f.properties.lx != null; }).map(function (f) {
+          return new atlas.data.Feature(new atlas.data.Point([f.properties.lx, f.properties.ly]), { n: String(f.properties.regiao), l: RI.region(String(f.properties.regiao)) });
+        }));
+        drawRegions();
+      }).catch(function () { /* regions file missing: schools still carry their region */ });
+  }
+  function drawRegions() {
+    if (!regionLine) return;
+    var on = !!S.regionsOn;
+    regionLine.setOptions({ visible: on }); regionLabel.setOptions({ visible: on });
+    regionFill.setOptions({ visible: on && S.colorBy === 'region' && S.choro === 'off' });
+  }
   function coordLabel(p) { return p[1].toFixed(4) + ', ' + p[0].toFixed(4); }
   function mapPad() {
     if (innerWidth <= 860) return { top: 70, bottom: 80, left: 20, right: 20 };
@@ -207,7 +236,7 @@
     pop: { stops: [300, 500, 750, 1000], fmt: function (v) { return nf(v); } }
   };
   function setChoro(kind) {
-    S.choro = kind; save();
+    S.choro = kind; save(); drawRegions();
     if (!map || !tractLayer) return legend();
     if (kind === 'off') { tractLayer.setOptions({ visible: false }); tractLine.setOptions({ visible: false }); return legend(); }
     var go = function () {
@@ -236,7 +265,7 @@
       h += '<div><span class="lbl">' + esc(t('leg.prob')) + '</span><div class="cats">' + ['low', 'mid', 'high'].map(function (l) {
         return '<span><i class="dot" style="background:' + PROB_COLOR[l] + '"></i>' + esc(t('lv.' + l)) + '</span>'; }).join('') + '</div></div>';
     } else {
-      h += '<div class="cats">' + REGION_ORDER.map(function (r) { return '<span><i class="dot" style="background:' + REGION_COLOR[r] + '"></i>' + esc(RI.region(r)) + '</span>'; }).join('') + '</div>';
+      h += '<div><span class="lbl">' + esc(t('leg.regions')) + '</span><div class="cats regs">' + REGION_ORDER.map(function (r) { return '<span title="' + esc(RI.region(r)) + '"><i class="dot" style="background:' + REGION_COLOR[r] + '"></i>' + esc(RI.region(r)) + '</span>'; }).join('') + '</div></div>';
     }
     if (S.choro !== 'off') {
       if (missing) h += '<span class="hint">' + esc(t('m.ch.none')) + '</span>';
@@ -438,7 +467,7 @@
       filters: { regions: S.f.regions, integral: S.f.integral, creche: S.f.creche, afterFerry: S.f.balsa, minClassrooms: S.f.rooms, maxKm: S.home ? S.f.dist : null, minChance: S.f.prob },
       schools: base.map(function (id) {
         var s = S.byId[id], d = S.dist[id];
-        return { id: id, name: s.nome, region: s.regiao, km: d ? Math.round(d.km * 10) / 10 : null, min: d && d.min != null ? Math.round(d.min) : null, chance: Math.round(chance(s).p * 100),
+        return { id: id, name: s.nome, region: RI.region(s.regiao), km: d ? Math.round(d.km * 10) / 10 : null, min: d && d.min != null ? Math.round(d.min) : null, chance: Math.round(chance(s).p * 100),
           ideb: ideb(s), inse: s.inse, fullTime: !!s.integral, dayCare: !!s.creche, dayCareOnly: !!s.soCreche, afterFerry: !!s.posBalsa, classrooms: s.salas, teachers: s.docentes,
           stages: [s.creche && 'creche', s.pre && 'pre', s.fundAI && 'early', s.fundAF && 'final', s.eja && 'eja'].filter(Boolean).join(','), match: matches(s), ruleRank: base.indexOf(id) + 1 };
       })
@@ -611,7 +640,9 @@
     });
 
     $('colorBy').value = S.colorBy;
-    $('colorBy').addEventListener('change', function () { S.colorBy = this.value; save(); drawSchools(); legend(); });
+    $('colorBy').addEventListener('change', function () { S.colorBy = this.value; save(); drawSchools(); drawRegions(); legend(); });
+    $('regionsOn').checked = !!S.regionsOn;
+    $('regionsOn').addEventListener('change', function () { S.regionsOn = this.checked; save(); drawRegions(); });
     $('choro').value = S.choro;
     $('choro').addEventListener('change', function () { setChoro(this.value); });
     $('names').addEventListener('change', function () { S.names = this.checked; if (labels) labels.setOptions({ visible: S.names }); });
@@ -627,7 +658,9 @@
   // ------------------------------------------------------------------------------------------- start
   restore();
   load().then(function () {
-    S.schools.forEach(function (s) { s.id = String(s.id); S.byId[s.id] = s; });
+    S.schools.forEach(function (s) { s.id = String(s.id); s.regiao = s.regiao == null ? '' : String(s.regiao); S.byId[s.id] = s; });
+    // filters saved before the official regions (Norte, Sul...) no longer match anything
+    S.f.regions = S.f.regions.filter(function (r) { return S.schools.some(function (s) { return s.regiao === r; }); });
     S.order = S.order.filter(function (id) { return S.byId[id]; });
     if (S.order.length && S.order.length !== S.schools.length) S.order = S.order.concat(S.schools.map(function (s) { return s.id; }).filter(function (id) { return S.order.indexOf(id) < 0; }));
     if (S.sel && !S.byId[S.sel]) S.sel = null;

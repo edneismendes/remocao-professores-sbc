@@ -141,8 +141,10 @@
     'x.made': ['Gerada em {d} no mapa de remoção de professores de São Bernardo do Campo.', 'Generated on {d} with the São Bernardo do Campo teacher-transfer map.', 'Generada el {d} con el mapa de traslado de docentes de São Bernardo do Campo.'],
     'x.check': ['Confira a lista com o edital/portaria oficial antes de enviar à Secretaria de Educação.', 'Check the list against the official ordinance before sending it to the Education Department.', 'Verifica la lista con la ordenanza oficial antes de enviarla a la Secretaría de Educación.'],
     'x.home': ['Endereço de referência', 'Reference address', 'Dirección de referencia'], 'x.filters': ['Filtros', 'Filters', 'Filtros'], 'x.weights': ['Pesos', 'Weights', 'Pesos'], 'x.ai': ['Resumo da IA', 'AI summary', 'Resumen de la IA'],
-    'region.Centro': ['Centro', 'Centre', 'Centro'], 'region.Norte': ['Norte', 'North', 'Norte'], 'region.Sul': ['Sul', 'South', 'Sur'], 'region.Leste': ['Leste', 'East', 'Este'], 'region.Oeste': ['Oeste', 'West', 'Oeste'],
-    'region.Riacho Grande': ['Riacho Grande', 'Riacho Grande', 'Riacho Grande'], 'region.Pós-balsa': ['Pós-balsa', 'Beyond the ferry', 'Tras el ferry'], 'region.Sem localização': ['Sem localização', 'No location', 'Sin ubicación']
+    'leg.regions': ['Regiões oficiais da Secretaria de Educação', 'Official Education Department regions', 'Regiones oficiales de la Secretaría de Educación'],
+    'm.regions': ['Limites das regiões', 'Region borders', 'Límites de las regiones'],
+    'region.7': ['Centro', 'Centre', 'Centro'], 'region.28': ['Pós Balsa', 'Beyond the ferry', 'Tras el ferry'],
+    'region.': ['Sem região', 'No region', 'Sin región']
   };
 
   function t(k, vars) {
@@ -150,7 +152,17 @@
     if (vars) Object.keys(vars).forEach(function (v) { s = s.split('{' + v + '}').join(vars[v]); });
     return s;
   }
-  function region(r) { return D['region.' + r] ? t('region.' + r) : r; }
+  // Names of the 28 school regions as the Education Department (SMED) map writes them (abbreviations only spaced
+  // out); proper nouns, so only the generic ones have translations above. Labels read "7 · Centro".
+  var REGION_NAMES = ['', 'Taboão', 'Rudge Ramos', 'Paulicéia', 'Jordanópolis', 'Planalto', 'Santo Inácio', 'Centro', 'V. Euclides/V. Marlene',
+    'Farina/Pq. S. Bern./Alto Ind.', 'Baeta Neves', 'Ferrazópolis', 'S. Pedro/Esper./Iraj.', 'Demarchi', 'T. Nova/N. S. Fátima', 'Alves Dias',
+    'Cooperativa', 'Assunção/Lavínia/V. Euro', 'Ipê/Detroit/Divin.', 'Thelma/Claudia', 'Alvarenga/Esmeralda', 'Jd. Orquídeas', 'Repre./Los Ang./Imig.',
+    'Batistini', 'Jd. Silvina', 'Pq. Selecta', 'Estoril/Riacho/Finco', 'Areião', 'Pós Balsa'];
+  function region(r) {
+    var n = parseInt(r, 10);
+    if (!(n >= 1 && n < REGION_NAMES.length)) return D['region.' + (r || '')] ? t('region.' + (r || '')) : r;
+    return n + ' · ' + (D['region.' + n] ? t('region.' + n) : REGION_NAMES[n]);
+  }
   function set(l) {
     if (LANGS.indexOf(l) < 0 || l === lang) return;
     try { root.localStorage.setItem('lang', l); } catch (e) { /* no storage */ }

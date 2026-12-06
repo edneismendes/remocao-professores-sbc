@@ -4,7 +4,7 @@
 window.REMOCAO_CONFIG = {
   mapsConfigUrl: '/api/maps-config',   // GET  -> { key }
   rankUrl: '/api/remocao-rank',        // POST -> { order: [ids], notes: { id: text }, summary }
-  dataUrl: 'data/',                   // escolas.json, meta.json, setores.geojson
+  dataUrl: 'data/',                   // escolas.json, meta.json, setores.geojson, regioes.geojson
   backUrl: 'https://edneimendes.com.br/',  // link of the back button
   // Municipal context shown on the right (INEP / QEdu panels supplied by the author; update when new results come out)
   city: {

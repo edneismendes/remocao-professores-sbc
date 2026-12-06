@@ -2,7 +2,7 @@
 
 Every year, tenured teachers of the São Bernardo do Campo municipal school network (Brazil) can ask to move to another school in the internal transfer process (*remoção*). Each teacher hands the Education Department (Smed) a ranked list of **all** schools, from the first choice to the last. This app helps build that list.
 
-- **Azure Maps** with every active municipal school (INEP School Census 2024), grouped by region.
+- **Azure Maps** with every active municipal school (INEP School Census 2024), grouped by the 28 official school regions of the Education Department (SMED), with the region borders drawn on the map.
 - **Filters:** region, full-time school, day care (*creche*), beyond the Billings ferry (*pós-balsa*), number of classrooms, maximum distance and minimum vacancy chance.
 - **Distance from home:** type your postcode (CEP); Azure Maps geocodes it and computes driving distance and time to every school (Route Matrix), and draws the route to the selected one (Route Directions, as in the [Calculate a simple route](https://github.com/Azure-Samples/AzureMapsCodeSamples/blob/main/Samples/REST%20Services/Calculate%20a%20simple%20route/Calculate%20a%20simple%20route.html) sample).
 - **Vacancy chance:** an estimate built from the current number of teachers in each school (see below). Paste the official vacancy list and it switches to the real numbers.
@@ -51,7 +51,7 @@ Keys never live in the code: the API reads environment variables. Locally, use `
 
 ```bash
 pip install -r pipeline/requirements.txt
-AZURE_MAPS_KEY=... python pipeline/build_data.py      # writes data/escolas.json, data/setores.geojson, data/meta.json
+AZURE_MAPS_KEY=... python pipeline/build_data.py      # writes data/escolas.json, data/setores.geojson, data/regioes.geojson, data/meta.json
 ```
 
 | Source | Used for |
@@ -62,14 +62,14 @@ AZURE_MAPS_KEY=... python pipeline/build_data.py      # writes data/escolas.json
 | IBGE, Censo Demográfico 2022 by census tract | choropleth (the 2022 Census is the latest population census; there is no 2024 census) |
 | Azure Maps Search (OpenStreetMap Nominatim as fallback when no key is set) | school coordinates (cached in `pipeline/geocode_cache.json`; `osm-*` entries are redone with Azure when the key is present) |
 
-Manual fixes (official region, beyond-the-ferry flag, coordinates) go to `pipeline/overrides.csv` and always win. Without `data/escolas.json` the page shows synthetic demo points and says so.
+Regions come from the SMED list *Lista das Unidades Escolares por Região* (28 regions), transcribed in `pipeline/regioes_smed.csv`; `pipeline/build_regions.py` turns it into `data/regioes.geojson` (see the [data pipeline](docs/wiki/Data-pipeline.md) page). Manual fixes (region number, beyond-the-ferry flag, coordinates) go to `pipeline/overrides.csv` and always win. Without `data/escolas.json` the page shows synthetic demo points and says so.
 
 ## Vacancy chance (own indicator)
 
 The official vacancy list only comes out with each year's ordinance, so the app estimates it:
 
-- expected openings = current teachers × turnover (8% a year; ×1.6 beyond the ferry, ×1.3 in Riacho Grande, ×1.1 in full-time schools);
-- demand = 1 + 0.35 × Inse z-score + 0.3 for the centre − 0.4 beyond the ferry (clamped to 0.4–2.5);
+- expected openings = current teachers × turnover (8% a year; ×1.6 beyond the ferry, ×1.3 in region 26 Estoril/Riacho/Finco, ×1.1 in full-time schools);
+- demand = 1 + 0.35 × Inse z-score + 0.3 for region 7 Centro − 0.4 beyond the ferry (clamped to 0.4–2.5);
 - chance = 1 − e^(−expected openings ÷ (2.5 × demand)).
 
 With the official list pasted in (`INEP code; vacancies` or `school name; vacancies`), chance = 1 − e^(−1.2 × vacancies ÷ demand). The parameters live in `chance()` in `remocao.js`.
@@ -84,6 +84,7 @@ With the official list pasted in (`INEP code; vacancies` or `school name; vacanc
 | `config.js` | API routes and city indicators (no keys) |
 | `api/src/functions/` | `maps-config` (Azure Maps key) and `remocao-rank` (Foundry) |
 | `pipeline/build_data.py` | Builds `data/` from INEP and IBGE open data |
+| `pipeline/build_regions.py`, `pipeline/regioes_smed.csv` | Official SMED school regions and their polygons (`data/regioes.geojson`) |
 
 ## Contributing
 
