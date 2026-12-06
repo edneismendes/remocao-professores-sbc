@@ -60,7 +60,7 @@ AZURE_MAPS_KEY=... python pipeline/build_data.py      # writes data/escolas.json
 | INEP, Censo Escolar 2024 (school microdata) | schools, address, classrooms, teachers, classes, enrolments, full-time share, stages |
 | INEP, Ideb 2023 by school | school quality indicator |
 | INEP, Inse 2023 by school | school socioeconomic level (method in the Inse Saeb 2021 technical note) |
-| SSP-SP, police reports (*boletins de ocorrência*, [consultas](https://www.ssp.sp.gov.br/estatistica/consultas)) | crime by neighbourhood, last 12 complete months (`pipeline/build_layers.py`, files in `pipeline/_raw/ssp/`) |
+| SSP-SP, police reports (*boletins de ocorrência*, Transparência > SP Dados Criminais, [SPDadosCriminais_<year>.xlsx](https://www.ssp.sp.gov.br/assets/estatistica/transparencia/spDados/)) | crime by neighbourhood, last 12 complete months (`pipeline/build_layers.py`, files in `pipeline/_raw/ssp/`) |
 | IBGE, Censo Demográfico 2022 by census tract | choropleth (the 2022 Census is the latest population census; there is no 2024 census) |
 | Azure Maps Search (OpenStreetMap Nominatim as fallback when no key is set) | school coordinates (cached in `pipeline/geocode_cache.json`; `osm-*` entries are redone with Azure when the key is present) |
 

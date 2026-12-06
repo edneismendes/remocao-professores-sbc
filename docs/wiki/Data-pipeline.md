@@ -7,7 +7,7 @@
 | `data/escolas.json` | one record per active municipal school (`TP_DEPENDENCIA = 3`, `CO_MUNICIPIO = 3548708`) |
 | `data/setores.geojson` | IBGE 2022 census tracts of the city with `pop`, `alfab` (% literate aged 15+) and `renda` (mean income of the household head), simplified |
 | `data/regioes.geojson` | the 28 official school regions of the Education Department (SMED): `regiao` (number), `nome`, `escolas`, `area_km2`, label point `lx`/`ly` |
-| `data/bairros.geojson` | neighbourhoods with `ocorrencias` (SSP-SP reports, last 12 months), `pop` (Censo 2022), `taxa` (reports per 1,000 residents, empty under 300 residents) and levels `nivel_n` / `nivel_t` (quintiles 1-5) |
+| `data/bairros.geojson` | neighbourhoods with `ocorrencias` (SSP-SP reports, last 12 months), `pop` (Censo 2022), `taxa` (reports per 1,000 residents, empty under 1,000 residents) and levels `nivel_n` / `nivel_t` (quintiles 1-5) |
 | `data/meta.json` | sources, reference years, counts and build date |
 
 ## School fields

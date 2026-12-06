@@ -105,6 +105,7 @@
     'leg.crime.note': ['Contagem de boletins registrados, não é taxa de risco.', 'A count of registered reports, not a risk rate.', 'Conteo de denuncias registradas, no es una tasa de riesgo.'],
     'cl.1': ['muito baixa', 'very low', 'muy baja'], 'cl.2': ['baixa', 'low', 'baja'], 'cl.3': ['média', 'medium', 'media'], 'cl.4': ['alta', 'high', 'alta'], 'cl.5': ['muito alta', 'very high', 'muy alta'],
     'cr.reports': ['ocorrências em 12 meses', 'reports in 12 months', 'denuncias en 12 meses'], 'cr.rate': ['por mil moradores', 'per 1,000 residents', 'por mil habitantes'],
+    'cr.noname': ['Área sem bairro no IBGE', 'Area without an IBGE neighbourhood', 'Área sin barrio en el IBGE'],
     'cr.norate': ['poucos moradores para calcular taxa', 'too few residents for a rate', 'pocos habitantes para calcular la tasa'],
     'sc.renda': ['Renda média dos responsáveis (setor)', 'Household-head income (tract)', 'Ingreso de los jefes de hogar (sector)'],
     'sc.crime': ['Criminalidade no bairro', 'Crime in the neighbourhood', 'Criminalidad en el barrio'],

@@ -10,7 +10,7 @@
   "setores_basico": "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_basico_BR_20260520.zip",
   "setores_alfab": "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Setor_csv/Agregados_por_setores_alfabetizacao_BR.zip",
   "setores_renda": "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/Agregados_por_setores_renda_responsavel_BR_20260508_csv.zip",
-  "ssp": "https://www.ssp.sp.gov.br/estatistica/consultas"
+  "ssp": "https://www.ssp.sp.gov.br/assets/estatistica/transparencia/spDados/"
  },
  "years": {
   "censoEscolar": 2024,
@@ -43,5 +43,15 @@
   "schools": 175,
   "geocoded": 175,
   "tracts": 1759
+ },
+ "crime": {
+  "source": "https://www.ssp.sp.gov.br/assets/estatistica/transparencia/spDados/",
+  "from": "2025-11",
+  "to": "2026-10",
+  "reports": 17029,
+  "unplaced": 855,
+  "neighbourhoods": 35,
+  "polygons": "IBGE 2022 (NM_BAIRRO)",
+  "minPopRate": 1000
  }
 }

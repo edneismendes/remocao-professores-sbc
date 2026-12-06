@@ -13,7 +13,7 @@
    located inside it, tracts without reports take the nearest one) and dissolved.
    Each report is counted in the neighbourhood polygon that holds its coordinates; reports without coordinates are
    matched by neighbourhood name. Output per neighbourhood: reports, residents (Censo 2022) and reports per 1,000
-   residents (left empty under 300 residents: central and industrial areas would get meaningless rates), plus a
+   residents (left empty under 1,000 residents: central and industrial areas would get meaningless rates), plus a
    1-5 level (quintiles) of each. It is a count of registered reports, not a risk index.
 
 Writes data/bairros.geojson, adds renda / bairro / crime fields to data/escolas.json and a "crime" block to meta.json.
@@ -36,8 +36,8 @@ import build_regions  # noqa: E402
 OUT = build_regions.OUT
 RAW_SSP = HERE / "_raw" / "ssp"
 METRIC_CRS = build_regions.METRIC_CRS
-SSP_SOURCE = "https://www.ssp.sp.gov.br/estatistica/consultas"
-MIN_POP_RATE = 300
+SSP_SOURCE = "https://www.ssp.sp.gov.br/assets/estatistica/transparencia/spDados/"  # Transparência > SP Dados Criminais (SPDadosCriminais_<ano>.xlsx)
+MIN_POP_RATE = 1000
 
 
 def norm(s) -> str:
@@ -94,12 +94,14 @@ def read_ssp(paths):
         return None
     df = pd.concat(frames, ignore_index=True)
     c = df.columns
+    # SSP's statistical month (ANO/MES_ESTATISTICA) is filled in on every row and is how SSP itself counts a month;
+    # DATA_OCORRENCIA_BO mixes formats (ISO and dd/mm/yyyy), so it is only a fallback for files without it.
+    y, m = pick(c, "ANO_ESTATISTICA", "ANO"), pick(c, "MES_ESTATISTICA", "MES")
     date = pick(c, "DATA_OCORRENCIA_BO", "DATA_OCORRENCIA", "DATAOCORRENCIA", "DATA_FATO")
-    if date:
-        d = pd.to_datetime(df[date], errors="coerce", dayfirst=True)
+    if y and m:
+        d = pd.to_datetime(df[y].astype(str).str.strip() + "-" + df[m].astype(str).str.strip().str.zfill(2) + "-01", errors="coerce", format="%Y-%m-%d")
     else:
-        y, m = pick(c, "ANO_ESTATISTICA", "ANO"), pick(c, "MES_ESTATISTICA", "MES")
-        d = pd.to_datetime(df[y].astype(str) + "-" + df[m].astype(str).str.zfill(2) + "-01", errors="coerce")
+        d = pd.to_datetime(df[date], errors="coerce", format="mixed", dayfirst=True)
     df["_month"] = d.dt.to_period("M")
     ids = [x for x in (pick(c, "ANO_BO"), pick(c, "NUM_BO"), pick(c, "NOME_DELEGACIA", "DELEGACIA_NOME", "NOME_DELEGACIA_CIRC")) if x]
     df["_id"] = df[ids].astype(str).agg("|".join, axis=1) if len(ids) >= 2 else df.index.astype(str)

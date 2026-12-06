@@ -166,7 +166,7 @@
       map.events.add('mousemove', crimeFill, function (e) {
         if (!e.shapes || !e.shapes.length || popupOnSchool) return;
         var p = e.shapes[0].getProperties ? e.shapes[0].getProperties() : e.shapes[0].properties;
-        popup.setOptions({ position: e.position, content: '<div class="popup"><b>' + esc(p.nome) + '</b>' + nf(p.ocorrencias) + ' ' + esc(t('cr.reports')) + '<br>' +
+        popup.setOptions({ position: e.position, content: '<div class="popup"><b>' + esc(p.nome || t('cr.noname')) + '</b>' + nf(p.ocorrencias) + ' ' + esc(t('cr.reports')) + '<br>' +
           (p.taxa != null ? nf(p.taxa, 1) + ' ' + esc(t('cr.rate')) : esc(t('cr.norate'))) + '</div>' });
         popup.open(map);
       });
