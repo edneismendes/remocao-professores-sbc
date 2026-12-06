@@ -1,0 +1,179 @@
+regiao,regiao_nome,id_inep,unidade,endereco,bairro,atendimento
+1,Taboão,35082843,Anísio Teixeira - EMEB,"Rua Doutor Francisco da Silva Prado,132",Vila Flórida,C P
+1,Taboão,35430079,"Gervásio Paz Folha, Vereador - EMEB","Rua Genebra,189",Suíço,C
+1,Taboão,35050866,Gonçalves Dias - EMEB,"Rua Grã-Bretanha,250",Vila Santa Luzia,C P
+1,Taboão,35050885,Paschoal Carlos Magno - EMEB,"Rua Nigéria,50",Vila Nova Santa Luzia,C P
+1,Taboão,35217608,"Paulo Teixeira de Camargo, Professor - EMEB","Rua Luzern,271",Suíço,F
+1,Taboão,35278506,"Ramiro Gonçalez Fernandes, Professor - EMEB","Rua Nigéria,80",Vila Nova Santa Luzia,F J
+2,Rudge Ramos,35217694,"Kazue Fuzinaka, Professora - EMEB","Rua João Meneghel,233",Parque São Pedro,F
+2,Rudge Ramos,35051073,Lauro Gomes - EMEB,"Rua Piagentini,79",Rudge Ramos,C P
+2,Rudge Ramos,35079091,Neusa Bassetto - EMEBB,"Rua Engenheiro Isac Garcez,90",Vila Caminho do Mar,E J
+2,Rudge Ramos,35050969,Olavo Bilac - EMEB,"Avenida Doutor Carlos de Campos,05",Vila Caminho do Mar,C P
+2,Rudge Ramos,35217736,"Otílio de Oliveira, Professor - EMEB","Rua Londrina,350",Rudge Ramos,F
+2,Rudge Ramos,35230029,"Roberto Montanheiro, Pastor - EMEB","Rua Ida Leoni Cleto,10",Jardim Orlandina,C
+2,Rudge Ramos,35217748,Viriato Correia - EMEB,"Rua Brasil,430",Rudge Ramos,F
+2,Rudge Ramos,35051020,Vital Brasil - EMEB,"Rua Brasil,748",Rudge Ramos,C P
+3,Paulicéia,35430055,Arlindo Ferreira - EMEB,"Rua Xavier de Toledo,521",Paulicéia,C
+3,Paulicéia,35050842,Caetano de Campos - EMEB,"Rua Miragaia,848",Paulicéia,C P
+3,Paulicéia,35217505,"Fiorente Elena, Padre - EMEB","Rua Dráusio,900",Paulicéia,F
+3,Paulicéia,35217566,"Júlio Atlas, Escritor - EMEB","Rua Francisco Alves,1301",Paulicéia,F
+3,Paulicéia,35050878,Vicente de Carvalho - EMEB,"Rua Xavier de Toledo,481",Paulicéia,C P
+4,Jordanópolis,35430080,Jacob Zampieri - EMEB,"Rua Silas de Oliveira,100",Chácara Sergipe,C
+4,Jordanópolis,35217529,"Jandira Maria Casonato, Professora - EMEB","Rua Padre Carmelo,59",Jordanópolis,F
+4,Jordanópolis,35050829,"Manuel da Nóbrega, Padre - EMEB","Avenida Padre Anchieta,834",Vila Jordanópolis,C P
+4,Jordanópolis,35081991,"Sylvia Marilena Fantacini Zanetti, Professora - EMEB","Rua Silas de Oliveira,92",Chácara Sergipe,F
+5,Planalto,35050748,Aluísio de Azevedo - EMEB,"Rua Cabral da Câmara,57",Jardim Embaré,C P
+5,Planalto,35217530,"José Getúlio Escobar Bueno, Professor - EMEB","Rua Araldo Armani,381",Vila São Silvério,F
+5,Planalto,35192338,Júlio de Grammont - EMEB,"Avenida Dom Jaime de Barros Câmara,201",Planalto,C P F
+5,Planalto,35050787,Lourenço Filho - EMEB,"Rua Eunice Weaver,70",Jardim Gagliardi,C P
+5,Planalto,35229957,"Maria Anselma Vieira, Irmã - EMEB","Rua Araldo Armani,461",Vila São Silvério,C
+5,Planalto,35008906,Pedra de Carvalho - EMEB,"Rua Carlos Ayres, 400",Jardim Vera Cruz,F
+5,Planalto,35430092,Sadao Higuchi - EMEB,"Rua Cabral da Câmara,300",Jardim Embaré,C
+5,Planalto,35217633,"Vicente Zammite Mammana, Doutor - EMEB","Rua Oscarito,25",Jardim Gagliardi,F
+6,Santo Inácio,35448552,Agostinho dos Santos - EMEB,"Rua Austrália,90",Jardim Santo Ignácio,C
+6,Santo Inácio,35050817,Cassiano Ricardo - EMEB,"Avenida Moinho Fabrini,680",Independência,C P
+6,Santo Inácio,35050775,Coelho Neto - EMEB,"Avenida Joaquim Gonçalves Ledo,150",Vila Rosa,C P
+6,Santo Inácio,35217542,"José Ferraz de Magalhães Castro, Doutor - EMEB","Rua Doutor José Ferraz de Magalhães Castro,155",Vila Rosa,F
+6,Santo Inácio,35278531,Lopes Trovão - EMEB,"Rua Austrália,120",Jardim Santo Ignácio,F
+6,Santo Inácio,35217578,"Maria Justina de Camargo, Professora - EMEB","Rua Antônio Pereira de Matos,100",Jardim Vera Cruz,F J
+6,Santo Inácio,35050751,Thales de Andrade - EMEB,"Rua Austrália,80",Jardim Santo Ignácio,C P
+7,Centro,35217645,"Aldino Pinotti, Prefeito - EMEB","Rua Antônio Simionato,103",Vila Santa Terezinha,F
+7,Centro,35246448,"Ângelo Ceroni, Padre - EMEB","Alameda Dom Pedro de Alcântara,805",Jardim Nova Petrópolis,F
+7,Centro,35051100,Cândido Portinari - EMEB,"Rua Princesa Maria Amélia,375",Jardim Nova Petrópolis,C P
+7,Centro,35217669,"Cassiano Faria, Professor - EMEB","Rua Leila Gonçalves,480",Anchieta,F
+7,Centro,35227997,"Ermínia Paggi, Professora - EMEB","Rua Marisa Prado,166",Jardim Palermo,F J
+7,Centro,35217724,Mário Martins de Almeida - EMEB,"Rua São João,133",Jardim São Paulo,F
+7,Centro,35051081,Monteiro Lobato - EMEB,"Avenida Francisco Prestes Maia,350",Centro,C P
+7,Centro,35281979,"Nádia Aparecida Issa Pina, Professora - EMEB","Avenida Imperatriz Leopoldina,1080",Jardim Nova Petrópolis,F
+7,Centro,35050994,Rui Barbosa - EMEB,"Rua Braga,20",Vila Lusitânia,C P
+7,Centro,35050957,Vinícius de Moraes - EMEB,"Rua Nuncio Interlich,30",Centro,C P
+8,VEuclides/VMarlene,35050982,Castro Alves - EMEB,"Rua Luiz Ferreira da Silva,272",Parque São Diogo,C P
+8,VEuclides/VMarlene,35217670,"Geraldo Hypólito, Professor - EMEB","Rua Continental,785",Jardim do Mar,F
+8,VEuclides/VMarlene,35051007,"Leonardo Nunes, Padre - EMEB","Avenida Senador Flaquer,232",Vila Euclides,C P
+8,VEuclides/VMarlene,35217700,Maria Adelaide - EMEB,"Avenida Senador Flaquer,979",Vila Euclides,F
+8,VEuclides/VMarlene,35452427,Maria Adelaide Rossi - EMEB,"Avenida Senador Flaquer,385",Vila Euclides,J
+8,VEuclides/VMarlene,35217712,"Maria José Mattar Jorge, Professora - EMEB","Rua Três de Maio,203",Jardim Olavo Bilac,C
+8,VEuclides/VMarlene,35050945,Mário de Andrade - EMEB,"Rua Tijuca,263",Jardim Copacabana,C P F
+8,VEuclides/VMarlene,35079078,Rolando Ramacciotti - EMEBE,"Rua Warner,300",Jardim Hollywood,E
+9,Farina/PqSBern/AltoInd,35051056,Aldino Pinotti - EMEB,"Rua dos Vianas,2399",Vila Baeta Neves,C P
+9,Farina/PqSBern/AltoInd,35061888,"Ana Henriqueta Clark Marim, Professora - EMEB","Rua Sabino Demarchi,50",Jardim São José,C P
+9,Farina/PqSBern/AltoInd,35004035,Ariano Suassuna - EMEB,"Rua dos Vianas,2240",Vila Baeta Neves,C P
+9,Farina/PqSBern/AltoInd,35004322,Carolina Maria de Jesus - EMEB,"Alameda Minas Gerais,35",Montanhão,C P
+9,Farina/PqSBern/AltoInd,35229994,"Dolores de Toledo de Matteo, Professora - EMEB","Rua Sabino Demarchi,250",Jardim São José,C
+9,Farina/PqSBern/AltoInd,35230017,Geraldo de Melo Ferreira - EMEB,"Rua Almeida Leme,151",Parque São Bernardo,C
+9,Farina/PqSBern/AltoInd,35278524,"Janete Mally Betti Simões, Professora - EMEB","Rua dos Vianas,3520",Vila Baeta Neves,F J
+9,Farina/PqSBern/AltoInd,35230005,Josué de Castro - EMEB,"Rua Primeiro de Maio,100",Vila Moraes,C
+9,Farina/PqSBern/AltoInd,35278488,"Maria Therezinha Besana, Professora - EMEB","Rua dos Vianas,2897",Vila Baeta Neves,F
+10,Baeta Neves,35217657,"Annita Magrini Guedes, Professora - EMEB","Rua Itapeva,141",Vila Baeta Neves,F
+10,Baeta Neves,35082855,Bernardo Pedroso - EMEB,"Rua Maria de Fátima,372",Vila Baeta Neves,C
+10,Baeta Neves,35051135,Cecília Meireles - EMEB,"Rua Campinas,70",Vila Baeta Neves,C P
+10,Baeta Neves,35217682,Gofredo Teixeira da Silva Telles - EMEB,"Rua Giacinto Tognato,1672",Vila Baeta Neves,F
+10,Baeta Neves,35095370,Odette Edith Périgo de Lima - EMEB,"Rua Giacinto Tognato,2400",Vila Baeta Neves,C P
+10,Baeta Neves,35051111,Santos Dumont - EMEB,"Rua Doutor Amâncio de Carvalho,161",Vila Baeta Neves,C P
+11,Ferrazópolis,35278476,"André Ferreira, Professor - EMEB","Rua Regente Lima e Silva,301",Ferrazópolis,F J
+11,Ferrazópolis,35229970,Antônio José Mantuan - EMEB,"Avenida Albert Schweitzer,416",Ferrazópolis,C
+11,Ferrazópolis,35050970,Di Cavalcanti - EMEB,"Avenida Fernando Ferrari,401",Ferrazópolis,C P
+11,Ferrazópolis,35085807,Hygino Baptista de Lima - EMEB,"Rua Abramo Luchesi,06",Jardim Leblon,C P
+11,Ferrazópolis,35230078,Manoel Torres de Oliveira - EMEB,"Passagem Paulista,500",Ferrazópolis,C
+11,Ferrazópolis,35004062,Marcos José Ribeiro - EMEB,"Rua Francisco Tosi,225",Ferrazópolis,C P
+11,Ferrazópolis,35077525,Mariana Benvinda da Costa - EMEB,"Rua Aureliano de Souza,01",Ferrazópolis,C P
+11,Ferrazópolis,35004324,Valter Carmona - EMEB,"Avenida José Arthur da Frota Moreira,41",Ferrazópolis,C
+12,SPedro/Esper/Iraj,35096568,"Alice do Lago Gonçalves Salvador, Professora - EMEB","Rua da Educação,21",Montanhão,C P
+12,SPedro/Esper/Iraj,,Eliane Gomes Quinonero - EMEB,"Rua Tiradentes,",Santa Terezinha,C
+12,SPedro/Esper/Iraj,35281967,José Luiz Jucá - EMEB,"Rua Tiradentes,3180",Santa Terezinha,F
+12,SPedro/Esper/Iraj,35430122,José Roberto Preto - EMEB,"Rua Tiradentes,1893",Santa Terezinha,C
+12,SPedro/Esper/Iraj,35282923,"Marineida Meneghelli de Lucca, Professora - EMEB","Avenida Dom Pedro de Alcântara,235",Vila São Pedro,F J
+12,SPedro/Esper/Iraj,35095369,Maurício Caetano de Castro I - EMEB,"Rua Fioravante Borin,66",Jardim Yrajá,C P
+12,SPedro/Esper/Iraj,35385273,"Odete - Maria Ramos Pinto, Irmã - EMEB","Rua da Comunidade,160",Montanhão,C P
+12,SPedro/Esper/Iraj,35448072,Olegário José Godoy - Sorocabinha - EMEB,"Rua Tiradentes,1913",Ferrazópolis,F J
+12,SPedro/Esper/Iraj,,Regina Dulce Donadelli Pinto - EMEB,"Rua Tiradentes,1845",Santa Terezinha,P
+12,SPedro/Esper/Iraj,35469750,Regina Rocco Casa I - EMEB,"Rua Tiradentes,1845",Santa Terezinha,C P
+12,SPedro/Esper/Iraj,35469762,Regina Rocco Casa II - EMEB,"Rua Tiradentes,1845",Santa Terezinha,F
+13,Demarchi,35082351,Belmiro Soares da Cunha - EMEB,"Rua Sílvio Pasin,150",Vila Jerusalém,F
+13,Demarchi,35091662,Francisco Miele - EMEB,"Rua Armando Backx,401",Jardim das Acácias,C P
+13,Demarchi,35050891,Heitor Villa-Lobos - EMEB,"Rua Mateos Demarchi,229",Jardim das Quatro Marias,C P
+13,Demarchi,35082296,"José Avilez, Vereador - EMEB","Rua Antônio Serafim Zampieri,90",Jardim Lauro Gomes,C P F
+13,Demarchi,35082417,José Cataldi - EMEB,"Rua João Gerbelli,330",Jardim Andrea Demarchi,F
+13,Demarchi,35050854,Pedro Morassi - EMEB,"Rua Andrea Demarchi,145",Jardim Andrea Demarchi,C P
+14,TNova/NSFátima,35430110,Afonso Monteiro da Cruz - EMEB,"Rua Valdomiro Luiz,175",Demarchi,C
+14,TNova/NSFátima,35079085,Marly Buissa Chiedde - EMEB,"Rua Valdomiro Luiz,180",Demarchi,F
+14,TNova/NSFátima,35282029,Natalina Cuzziol Ferro - EMEB,"Rua Salim Mahfoud,965",Parque Terra Nova II,F
+14,TNova/NSFátima,35229921,"Sandra Cruz Martins Freitas, Professora - EMEB","Rua Valdomiro Luiz,181",Demarchi,C P
+14,TNova/NSFátima,35090748,Tereza Delta - EMEB,"Rua José D'Ângelo,595",Parque Terra Nova II,C P
+15,Alves Dias,35061839,"Áureo Cruz, Professor - EMEB","Rua Lázaro Zamenhof,110",Jardim Brasilândia,C P
+15,Alves Dias,35050799,José de Anchieta - EMEB,"Rua Guadalajara,510",Jardim Palmeiras,C P
+15,Alves Dias,35278497,Maurício Caetano de Castro II - EMEB,"Rua Alexandre Bonício,259",Alves Dias,F
+15,Alves Dias,35217612,"Pedro Augusto Gomes Cardim, Professor - EMEB","Rua Teresina Capitaneo Fantinati,200",Jardim Colonial,F
+15,Alves Dias,35430067,Tarsila do Amaral - EMEB,"Rua Alexandre Bonício,259/275",Alves Dias,C
+15,Alves Dias,35229878,Valderez Avelino de Souza - EMEB,"Rua Lázaro Zamenhof,110",Jardim Brasilândia,C
+16,Cooperativa,35475439,Celso Augusto Daniel - EMEB,"Rua Centauro (Cj Hab Três Marias),190",Cooperativa,C P F J
+16,Cooperativa,35217517,"Florestan Fernandes, Professor - EMEB","Rua Operário Luiz Pedro Magalhães,330",Alves Dias,F
+16,Cooperativa,35082831,"José Maurício, Padre - EMEB","Rua José Dias Donadelli,505",Alves Dias,C P
+16,Cooperativa,35430134,Marcelo Peres Ribeiro - EMEB,"Rua Operário Luiz Pedro Magalhães,s/n",Alves Dias,C
+16,Cooperativa,35099338,Moysés Cheid - EMEB,"Rua João XXIII,660",Cooperativa,C P
+16,Cooperativa,35005379,"Nazareth, Jardim - EMEB","Rua João XXIII,420",Cooperativa,C P
+16,Cooperativa,35217621,"Salvador Gori, Professor - EMEB","Estrada Fukutaro Yida,700",Cooperativa,F
+16,Cooperativa,,Três Marias - EMEB,"Rua Centauro (Cj Hab Três Marias),190",Cooperativa,F
+17,Assunção/Lavínia/VEuro,35278518,"Flamínio Araújo de Castro Rangel, Estudante - EMEB","Rua Assunção,176",Vila Marchi,F J
+17,Assunção/Lavínia/VEuro,35229908,Gildo dos Santos - EMEB,"Rua Professora Pedra de Carvalho,20",Jardim Lavínia,C
+17,Assunção/Lavínia/VEuro,35050830,Guilherme de Almeida - EMEB,"Rua Padre Igino Francisco Teixeira,90",Vila Euro,C P
+17,Assunção/Lavínia/VEuro,35050763,José de Alencar - EMEB,"Rua Benedito Marson,17",Vila Marchi,C P
+17,Assunção/Lavínia/VEuro,35095333,Mariana Neves Interliche - EMEB,"Rua Ângelo Pessotti,442",Vila Claraval,C P
+17,Assunção/Lavínia/VEuro,35227936,"Neusa Macellaro Callado Moraes, Professora - EMEB","Rua Padre Antônio de Souza Lima,s/n",Jardim Via Anchieta,F
+18,Ipê/Detroit/Divin,35087907,Ana Maria Poppovic - EMEB,"Rua Carlos Wunderlick,100",Dos Casa,C P
+18,Ipê/Detroit/Divin,35281992,Ari Lacerda Rodrigues - EMEB,"Rua Primeiro de Maio,180",Dos Casa,F
+18,Ipê/Detroit/Divin,35385323,Armando Zoboli - EMEB,"Rua Carlos Wunderlick,110",Dos Casa,C
+18,Ipê/Detroit/Divin,35050738,Carlos Gomes - EMEB,"Estrada dos Casa,3661",Dos Casa,C P
+18,Ipê/Detroit/Divin,35230066,Luana Lino de Souza - EMEB,"Rua Carlos César de Carvalho,230",Dos Casa,C
+18,Ipê/Detroit/Divin,35227924,Marcos Rogério da Rosa - EMEB,"Estrada dos Casa,3681",Dos Casa,F J
+18,Ipê/Detroit/Divin,35229891,"Rosa de Pacce dos Santos, Professora - EMEB","Rua dos Pinheiros,84",Dos Casa,C
+18,Ipê/Detroit/Divin,35282935,"Teotônio Vilela, Senador - EMEB","Rua Mathilde Ferrari Marçon,30",Dos Casa,F
+19,Thelma/Claudia,35282017,Alfredo Scarpelli - EMEB,"Estrada dos Alvarengas,4090",Assunção,F
+19,Thelma/Claudia,35225095,Cícero Porfírio dos Santos/Gilberto Lazzuri - EMEB,"Rua Paraguaçu,351",Alvarenga,C P
+19,Thelma/Claudia,35565573,Luiz Gushiken - EMEB,"Rua Volta Redonda,207",Alves Dias,C P
+19,Thelma/Claudia,35278543,Maria Rosa Barbosa - EMEB,"Rua Leonardo Martins Neto,1080/1086",Dos Casa,F J
+19,Thelma/Claudia,35091674,Ondina Ignêz de Oliveira - EMEB,"Rua Cândido José Casa,177",Dos Casa,C P
+19,Thelma/Claudia,35430109,"Zoraida Aparecida Ramos, Professora - EMEB","Rua Leonardo Martins Neto,1086",Dos Casa,C
+20,Alvarenga/Esmeralda,35095345,Antônio Pereira Coutinho - EMEB,"Avenida Ademar Saraiva Leão,343",Alvarenga,C P
+20,Alvarenga/Esmeralda,35242020,Arlindo Miguel Teixeira - EMEB,"Estrada dos Alvarengas,7500",Assunção,F J
+20,Alvarenga/Esmeralda,35111120,"Francisco Beltran Batistini ""Paquito"" - EMEB","Estrada dos Alvarengas,7552",Assunção,C P
+20,Alvarenga/Esmeralda,35448564,Francisco Diassis Gomes Teixeira - EMEB,"Estrada da Cama Patente,510/520",Alvarenga,C
+20,Alvarenga/Esmeralda,35448059,Karolina Zofia Lewandowska - EMEB,"Estrada da Cama Patente,510/520",Alvarenga,C P F
+21,Jd. Orquídeas,35282005,Bosko Preradovic - EMEB,"Rua Braz Cubas,121",Alvarenga,F J
+21,Jd. Orquídeas,35099326,Fernando Pessoa - EMEB,"Estrada do Poney Club,1533",Alvarenga,C P
+21,Jd. Orquídeas,35229945,José Augusto Oliveira Santos - EMEB,"Rua Sheila de Mello Sobral,17",Alvarenga,C
+22,Repre/LosAng/Imig,35441703,Antônio dos Santos Farias - EMEB,"Rua Irati,11",Batistini,F
+22,Repre/LosAng/Imig,35095357,Cléia Maria Teures de Souza - EMEB,"Rua Irati,02",Batistini,C P
+22,Repre/LosAng/Imig,35447024,José Arnaud da Silva - EMEB,"Rua das Paineiras,1",Alvarenga,F
+22,Repre/LosAng/Imig,35004321,Manoel de Barros - EMEB,"Rua Canadá,17",Batistini,C
+22,Repre/LosAng/Imig,35217591,Octávio Edgard de Oliveira - EMEB,"Rua João Saldanha,424",Batistini,C P F
+22,Repre/LosAng/Imig,35212097,Paulo Morando - EMEB,"Rua José Martins Fernandes,333",Batistini,C P
+22,Repre/LosAng/Imig,35242044,"Waldemar Canciani, Professor - EMEB","Rua José Martins Fernandes,86",Batistini,F
+23,Batistini,35281980,Isidoro Battistin - EMEB,"Estrada Galvão Bueno,5085",Batistini,F J
+23,Batistini,35077513,Marcelo Roberto Dias - EMEB,"Rua Augusto Vinturini,206",Batistini,C P
+23,Batistini,35217585,"Odemir Furlan, Deputado - EMEB","Rua Jandir Carvalho Lanes,263",Batistini,F
+24,Jd. Silvina,35587965,"Alzira Martins de Mendonça, Professora - EMEB","Rua Padre Léo Comissari,550",Ferrazópolis,C P
+24,Jd. Silvina,35091017,Antônio de Lima - EMEB,"Rua Dom Fernando Mascarenhas,100",Ferrazópolis,C P
+24,Jd. Silvina,35082454,Benedito José de Morais - EMEB,"Rua Flora Bulcão L. Vertemate,110",Ferrazópolis,F
+24,Jd. Silvina,35229982,Dora e Maurício Galante - EMEB,"Rua Diogo Botelho,340",Ferrazópolis,C
+24,Jd. Silvina,35051068,Euclides da Cunha - EMEB,"Rua José Fiúza da Rocha,48",Ferrazópolis,C P
+24,Jd. Silvina,35242068,"Leo Commissari, Padre - EMEB","Rua Neusa Coelho,80",Ferrazópolis,F J
+24,Jd. Silvina,35585580,Luiza Maria de Farias - EMEB,"Rua Pedro Zolcsak,S/Nº",Ferrazópolis,C P F
+24,Jd. Silvina,35282911,"Nilo Campos Gomes, Professor - EMEB","Rua Flora Bulcão L. Vertemate,160",Ferrazópolis,F
+25,Pq. Selecta,35091029,Cora Coralina - EMEB,"Rua Primo Bechelli,35",Montanhão,C P
+25,Pq. Selecta,35242056,Edson Danillo Dotto - EMEB,"Avenida Pedro Mendes,1875",Montanhão,F
+26,Estoril/Riacho/Finco,35200189,Bruno Massone - EMEB,"Rua Cintra,20",Rio Grande,F
+26,Estoril/Riacho/Finco,35229969,"Cecília Oliveira Turbay, Professora - EMEB","Rua Marcílio Conrado,360",Rio Grande,C
+26,Estoril/Riacho/Finco,35050805,Graciliano Ramos - EMEB,"Rua João D'Ângelo,71",Rio Grande,C P
+26,Estoril/Riacho/Finco,35093919,Helena Zanfelici da Silva - EMEB,"Rua José Farhat,80",Finco,C P F
+26,Estoril/Riacho/Finco,35005383,"Hilda Batazoli Teixeira, Professora - EMEB","Rua Marcílio Conrado,680",Rio Grande,C
+26,Estoril/Riacho/Finco,35246451,"Paulo Freire, Professor - EMEB","Estrada Henrique Rosa,411",Finco,P F
+26,Estoril/Riacho/Finco,35282030,"Sônia Regina Hernandez de Lima, Professora - EMEB","Rua Antonio Demarchi-Gaia,04",Finco,C
+26,Estoril/Riacho/Finco,35242073,"Suzete Aparecida de Campos, Professora - EMEB","Rua Marcílio Conrado,350",Rio Grande,F J
+27,Areião,35082338,"Claudemir Gomes do Vale, Professor - EMEB","Estrada da Pedra Branca,854",Montanhão,F J
+27,Areião,35077537,"Jorge Marcos de Oliveira - O bispo dos trabalhadores, Dom - EMEB","Estrada da Pedra Branca,754",Montanhão,C P
+27,Areião,35099348,Lorenzo Enrico Felice Lorenzetti - EMEB,"Estrada do Vergueiro,201",Vila Balneária,C P F
+28,Pós Balsa,35246438,"Carmen Tabet de Oliveira Marques, Professora - EMEB","Estrada Alberto Silva,500",Tatetos,F
+28,Pós Balsa,35217499,Ítalo Damiani - EMEB,"Estrada Taquacetuba,3234",Taquacetuba,F
+28,Pós Balsa,35061840,"Ivaneide Nogueira, Professora - EMEB","Rua Iara Dié Pereira,12500",Santa Cruz,C P
+28,Pós Balsa,35217554,José Ibiapino Franklin - EMEB,"Rua Edmundo dos Santos,14",Santa Cruz,F J

@@ -3,6 +3,7 @@
 Outputs (written to data/, or public/remocao/data/ inside the portfolio site):
   escolas.json   one record per active municipal school of São Bernardo do Campo (INEP School Census 2024)
   setores.geojson IBGE 2022 census tracts of the municipality with socioeconomic indicators (choropleth layer)
+  regioes.geojson the 28 official school regions of the Education Department (SMED), see build_regions.py
   meta.json      sources, reference years and build date
 
 Sources (all public, no personal data):
@@ -14,7 +15,8 @@ Sources (all public, no personal data):
 
 Every download is cached in pipeline/_raw/ and every geocoding answer in pipeline/geocode_cache.json, so reruns are cheap.
 Any URL can be replaced from the command line when INEP or IBGE move a file (python build_data.py --help).
-Manual corrections (region, after-ferry flag, coordinates) go to pipeline/overrides.csv and always win.
+Official regions come from regioes_smed.csv (SMED list, see build_regions.py).
+Manual corrections (region number, after-ferry flag, coordinates) go to pipeline/overrides.csv and always win.
 """
 from __future__ import annotations
 
@@ -33,6 +35,9 @@ import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_regions  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "_raw"
@@ -310,34 +315,6 @@ def osm_geocode(s, inside) -> bool:
     return False
 
 
-# ----------------------------------------------------------------------------------------------- regions
-def region_of(s, hub=SBC_CENTER):
-    """Fallback regions when no official mapping is given in overrides.csv:
-    Pós-balsa, Riacho Grande / Billings (south of the Anchieta reservoir crossing), Centro (within 2 km of the Paço),
-    then Norte / Leste / Sul / Oeste by bearing from `hub`, the centroid of the urban schools (the urban area stretches
-    south of the Paço, so bearings from the Paço itself would put almost half the schools in "Sul")."""
-    if s.get("posBalsa"):
-        return "Pós-balsa"
-    la, lo = s.get("lat"), s.get("lon")
-    if la is None:
-        return "Sem localização"
-    if la < -23.765:
-        return "Riacho Grande"
-    dy = (la - SBC_CENTER[0]) * 111.0
-    dx = (lo - SBC_CENTER[1]) * 111.0 * math.cos(math.radians(la))
-    if math.hypot(dx, dy) < 2.0:
-        return "Centro"
-    dy = (la - hub[0]) * 111.0
-    dx = (lo - hub[1]) * 111.0 * math.cos(math.radians(la))
-    ang = (math.degrees(math.atan2(dx, dy)) + 360) % 360  # 0 = north, clockwise
-    return ["Norte", "Leste", "Sul", "Oeste"][int(((ang + 45) % 360) // 90)]
-
-
-def urban_hub(schools):
-    pts = [(s["lat"], s["lon"]) for s in schools if s.get("lat") is not None and not s.get("posBalsa") and s["lat"] >= -23.765]
-    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else SBC_CENTER
-
-
 def apply_overrides(schools):
     p = HERE / "overrides.csv"
     if not p.exists():
@@ -348,8 +325,8 @@ def apply_overrides(schools):
             s = by.get((row.get("id") or "").strip())
             if not s:
                 continue
-            if row.get("regiao"):
-                s["regiao"] = row["regiao"].strip()
+            if (row.get("regiao") or "").strip().isdigit():
+                s["regiao"] = int(row["regiao"])
             if row.get("pos_balsa") in ("0", "1"):
                 s["posBalsa"] = row["pos_balsa"] == "1"
             if row.get("lat") and row.get("lon"):
@@ -458,21 +435,32 @@ def main():
         b = norm(s["bairro"]) + " " + norm(s["endereco"])
         s["posBalsa"] = any(k in b for k in POS_BALSA_BAIRROS)
     geocode(schools, os.environ.get("AZURE_MAPS_KEY"))
-    apply_overrides(schools)  # coordinates first, so regions use the corrected point
-    hub = urban_hub(schools)
+    apply_overrides(schools)  # coordinates first
+    official = build_regions.official_regions()
     for s in schools:
-        s["regiao"] = region_of(s, hub)
-    apply_overrides(schools)  # explicit regions win over the fallback
+        s["regiao"] = official.get(s["id"])
+    apply_overrides(schools)  # explicit regions win over the SMED list
 
     out.mkdir(parents=True, exist_ok=True)
-    schools.sort(key=lambda s: s["nome"])
-    (out / "escolas.json").write_text(json.dumps(schools, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    log("wrote", out / "escolas.json", len(schools), "schools")
-
     tracts = None if args.skip_tracts else build_tracts(args)
     if tracts is not None:
         (out / "setores.geojson").write_text(tracts.to_json(drop_id=True, na="null"), "utf-8")
         log("wrote", out / "setores.geojson")
+    if (out / "setores.geojson").exists():
+        regions = build_regions.build(schools, out / "setores.geojson")
+        build_regions.region_by_polygon(schools, regions)  # schools missing from the SMED list
+        (out / "regioes.geojson").write_text(regions.to_json(drop_id=True, ensure_ascii=False), "utf-8")
+        log("wrote", out / "regioes.geojson", len(regions), "regions")
+    for s in schools:
+        if s.get("regiao") == build_regions.POS_BALSA:
+            s["posBalsa"] = True
+    missing = [s["id"] for s in schools if s.get("regiao") is None]
+    if missing:
+        log("WARNING: schools without region (add them to overrides.csv):", missing)
+
+    schools.sort(key=lambda s: s["nome"])
+    (out / "escolas.json").write_text(json.dumps(schools, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    log("wrote", out / "escolas.json", len(schools), "schools")
 
     meta = {
         "built": dt.date.today().isoformat(), "demo": False,
