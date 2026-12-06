@@ -63,7 +63,7 @@
     'crit': ['Conte com suas palavras o que importa (opcional, para a IA)', 'Tell in your own words what matters (optional, for the AI)', 'Cuenta con tus palabras qué importa (opcional, para la IA)'],
     'crit.ph': ['Ex.: prefiro anos iniciais, evito a Anchieta no horário de pico, gosto de escolas menores…', 'E.g. I prefer early years, I avoid the Anchieta highway at rush hour, I like smaller schools…', 'Ej.: prefiero años iniciales, evito la Anchieta en hora pico, me gustan las escuelas pequeñas…'],
     'rank.go': ['Gerar lista pelos critérios', 'Rank by my criteria', 'Ordenar por mis criterios'],
-    'rank.ai': ['Ordenar com IA (Foundry)', 'Rank with AI (Foundry)', 'Ordenar con IA (Foundry)'],
+    'rank.ai': ['Gerar lista por IA', 'Generate list with AI', 'Generar lista con IA'],
     'rank.ai.busy': ['A IA está ordenando as {n} escolas…', 'The AI is ranking the {n} schools…', 'La IA está ordenando las {n} escuelas…'],
     'rank.ai.off': ['IA indisponível agora; a lista foi gerada pela regra dos seus pesos.', 'AI unavailable right now; the list was ranked with your weights.', 'IA no disponible ahora; la lista se ordenó con tus pesos.'],
     'rank.rule': ['As escolas que atendem aos filtros vêm primeiro; dentro de cada grupo, a ordem segue os pesos acima. Depois ajuste à mão.', 'Schools that match the filters come first; inside each group the order follows the weights above. Then adjust by hand.', 'Las escuelas que cumplen los filtros van primero; dentro de cada grupo el orden sigue los pesos. Luego ajusta a mano.'],
