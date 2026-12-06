@@ -150,8 +150,8 @@
       map.layers.add([tractLayer, tractLine], 'labels');
       dsRegions = new atlas.source.DataSource(); dsRegionLabels = new atlas.source.DataSource();
       map.sources.add([dsRegions, dsRegionLabels]);
-      regionFill = new atlas.layer.PolygonLayer(dsRegions, null, { fillColor: ['get', 'c'], fillOpacity: 0.22, visible: false });
-      regionLine = new atlas.layer.LineLayer(dsRegions, null, { strokeColor: 'rgba(234,246,255,0.55)', strokeWidth: ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.2], visible: false });
+      regionFill = new atlas.layer.PolygonLayer(dsRegions, null, { fillColor: ['get', 'c'], fillOpacity: 0.5, visible: false });
+      regionLine = new atlas.layer.LineLayer(dsRegions, null, { strokeColor: '#FFFFFF', strokeWidth: ['interpolate', ['linear'], ['zoom'], 9, 2, 12, 3, 15, 5], visible: false });
       regionLabel = new atlas.layer.SymbolLayer(dsRegionLabels, null, { iconOptions: { image: 'none' }, minZoom: 10.5, visible: false,
         textOptions: { textField: ['step', ['zoom'], ['get', 'n'], 12.5, ['get', 'l']], size: 12, font: ['SegoeUi-Bold'], color: '#EAF6FF', haloColor: '#011C40', haloWidth: 1.6, allowOverlap: false } });
       map.layers.add([regionFill, regionLine, regionLabel], 'labels');
@@ -185,7 +185,7 @@
   }
   function confirmMove() { return true; }
 
-  // official SMED regions: outline + number label, filled with the region colour when schools are coloured by region
+  // official SMED regions: white outline + number label, filled at 50% with the same colour as the region bars
   var regionsGeo = null;
   function loadRegions() {
     (regionsGeo ? Promise.resolve(regionsGeo) : fetch(CFG.dataUrl + 'regioes.geojson').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }))
@@ -203,7 +203,7 @@
     if (!regionLine) return;
     var on = !!S.regionsOn;
     regionLine.setOptions({ visible: on }); regionLabel.setOptions({ visible: on });
-    regionFill.setOptions({ visible: on && S.colorBy === 'region' && S.choro === 'off' });
+    regionFill.setOptions({ visible: on && S.choro === 'off' });
   }
   function coordLabel(p) { return p[1].toFixed(4) + ', ' + p[0].toFixed(4); }
   function mapPad() {
