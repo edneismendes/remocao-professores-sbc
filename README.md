@@ -3,10 +3,11 @@
 Every year, tenured teachers of the São Bernardo do Campo municipal school network (Brazil) can ask to move to another school in the internal transfer process (*remoção*). Each teacher hands the Education Department (Smed) a ranked list of **all** schools, from the first choice to the last. This app helps build that list.
 
 - **Azure Maps** with every active municipal school (INEP School Census 2024), grouped by the 28 official school regions of the Education Department (SMED), with the region borders drawn on the map.
-- **Filters:** region, full-time school, day care (*creche*), beyond the Billings ferry (*pós-balsa*), number of classrooms, maximum distance and minimum vacancy chance.
+- **Filters:** region, full-time school, day care (*creche*), beyond the Billings ferry (*pós-balsa*), number of classrooms, maximum distance, minimum vacancy chance, minimum household-head income of the school's census tract and crime level of the school's neighbourhood.
 - **Distance from home:** type your postcode (CEP); Azure Maps geocodes it and computes driving distance and time to every school (Route Matrix), and draws the route to the selected one (Route Directions, as in the [Calculate a simple route](https://github.com/Azure-Samples/AzureMapsCodeSamples/blob/main/Samples/REST%20Services/Calculate%20a%20simple%20route/Calculate%20a%20simple%20route.html) sample).
 - **Vacancy chance:** an estimate built from the current number of teachers in each school (see below). Paste the official vacancy list and it switches to the real numbers.
 - **Socioeconomic choropleth:** IBGE 2022 Census tracts (mean income of the household head, literacy 15+, residents), drawn like the [Create a Choropleth Map](https://github.com/Azure-Samples/AzureMapsCodeSamples/blob/main/Samples/Demos/Create%20a%20Choropleth%20Map/Create%20a%20Choropleth%20Map.html) sample.
+- **Stackable layers, each with its own transparency slider:** school dots (coloured by vacancy chance, region or household-head income), the socioeconomic choropleth, the 28 official regions and **crime by neighbourhood** (SSP-SP police reports of the last 12 months, as a count or per 1,000 residents, in five levels). The crime layer is a count of registered reports, not a risk rate.
 - **Indicators panel** on the right: city literacy and Ideb, totals for the filtered schools, schools by region and the selected school's details (teachers, classrooms, classes, enrolments, Ideb 2023, Inse).
 - **Ranked list:** all schools ordered by your weights (close to home, vacancy chance, Ideb, size), or by **Azure AI Foundry** reading your criteria in plain words. Reorder by hand (drag, arrows or typing the position).
 - **Excel download** with the full list, your criteria and the methodology.
@@ -59,6 +60,7 @@ AZURE_MAPS_KEY=... python pipeline/build_data.py      # writes data/escolas.json
 | INEP, Censo Escolar 2024 (school microdata) | schools, address, classrooms, teachers, classes, enrolments, full-time share, stages |
 | INEP, Ideb 2023 by school | school quality indicator |
 | INEP, Inse 2023 by school | school socioeconomic level (method in the Inse Saeb 2021 technical note) |
+| SSP-SP, police reports (*boletins de ocorrência*, Transparência > SP Dados Criminais, [SPDadosCriminais_<year>.xlsx](https://www.ssp.sp.gov.br/assets/estatistica/transparencia/spDados/)) | crime by neighbourhood, last 12 complete months (`pipeline/build_layers.py`, files in `pipeline/_raw/ssp/`) |
 | IBGE, Censo Demográfico 2022 by census tract | choropleth (the 2022 Census is the latest population census; there is no 2024 census) |
 | Azure Maps Search (OpenStreetMap Nominatim as fallback when no key is set) | school coordinates (cached in `pipeline/geocode_cache.json`; `osm-*` entries are redone with Azure when the key is present) |
 
@@ -84,6 +86,7 @@ With the official list pasted in (`INEP code; vacancies` or `school name; vacanc
 | `config.js` | API routes and city indicators (no keys) |
 | `api/src/functions/` | `maps-config` (Azure Maps key) and `remocao-rank` (Foundry) |
 | `pipeline/build_data.py` | Builds `data/` from INEP and IBGE open data |
+| `pipeline/build_layers.py` | Income at each school and crime by neighbourhood (`data/bairros.geojson`) |
 | `pipeline/build_regions.py`, `pipeline/regioes_smed.csv` | Official SMED school regions and their polygons (`data/regioes.geojson`) |
 
 ## Contributing

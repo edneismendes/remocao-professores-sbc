@@ -14,20 +14,23 @@
   for (var rn = 1; rn <= 28; rn++) { REGION_ORDER.push(String(rn)); REGION_COLOR[rn] = 'hsl(' + Math.round((rn * 137.508) % 360) + ',78%,' + (rn % 2 ? 60 : 70) + '%)'; }
   var REGION_CENTRO = '7', REGION_RIACHO = '26', REGION_POS_BALSA = '28';
   var PROB_COLOR = { low: '#035AA6', mid: '#05AFF2', high: '#05DBF2' };
+  var RENDA_COLOR = ['#1E4FA8', '#2E86DE', '#05AFF2', '#05DBF2', '#C8F7FF'];   // school dots by income quintile
+  var CRIME_COLOR = ['#FFE08A', '#FDB863', '#F4845F', '#E3513D', '#B5172E'];  // neighbourhoods by crime level 1-5
   var STORE = 'remocao-sbc.v1';
 
   var S = {
     schools: [], byId: {}, meta: {}, home: null, homeLabel: '', dist: {}, distMode: null,
-    f: { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0 },
+    f: { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0, renda: 0, crime: 'all' },
     w: { dist: 3, prob: 3, ideb: 2, size: 0 }, crit: '', order: [], notes: {}, summary: '', vagas: {}, sel: null, key: null,
-    colorBy: 'prob', choro: 'off', names: true, regionsOn: true
+    colorBy: 'prob', choro: 'off', names: true, regionsOn: true, crime: 'off',
+    tr: { schools: 0, choro: 40, regions: 50, crime: 40 }   // transparency (%) of each map layer
   };
 
   // ------------------------------------------------------------------------------------------- persistence
   function save() {
     try {
       localStorage.setItem(STORE, JSON.stringify({ f: S.f, w: S.w, crit: S.crit, order: S.order, notes: S.notes, summary: S.summary, vagas: S.vagas,
-        home: S.home, homeLabel: S.homeLabel, colorBy: S.colorBy, choro: S.choro, regionsOn: S.regionsOn }));
+        home: S.home, homeLabel: S.homeLabel, colorBy: S.colorBy, choro: S.choro, regionsOn: S.regionsOn, crime: S.crime, tr: S.tr }));
     } catch (e) { /* storage full or blocked */ }
   }
   function restore() {
@@ -35,7 +38,9 @@
   }
 
   // ------------------------------------------------------------------------------------------- indicators
-  var inseStats = { m: 0, sd: 1 }, idebRange = [0, 10], roomsMax = 1;
+  var inseStats = { m: 0, sd: 1 }, idebRange = [0, 10], roomsMax = 1, rendaMax = 0, rendaStops = [1500, 2500, 4000, 6500], hasCrime = false;
+  function rendaLevel(v) { var i = 0; while (i < 4 && v >= rendaStops[i]) i++; return i; }
+  function crimeLevel(s) { return S.crime === 't' ? s.crimeLvT : s.crimeLvN; }
   function stats() {
     var v = S.schools.map(function (s) { return s.inse; }).filter(function (x) { return x != null; });
     if (v.length > 1) {
@@ -46,6 +51,10 @@
     var id = S.schools.map(ideb).filter(function (x) { return x != null; });
     if (id.length) idebRange = [Math.min.apply(null, id), Math.max.apply(null, id)];
     roomsMax = Math.max.apply(null, S.schools.map(function (s) { return s.salas || 0; }).concat([1]));
+    var r = S.schools.map(function (s) { return s.renda; }).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+    rendaMax = r.length ? r[r.length - 1] : 0;
+    if (r.length > 10) rendaStops = [0.2, 0.4, 0.6, 0.8].map(function (q) { return r[Math.floor(q * (r.length - 1))]; });
+    hasCrime = S.schools.some(function (s) { return s.crimeLvN != null; });
   }
   function ideb(s) { return s.idebAI != null ? s.idebAI : s.idebAF != null ? s.idebAF : null; }
 
@@ -74,6 +83,8 @@
     if (f.rooms && (s.salas || 0) < f.rooms) return false;
     if (S.home && f.dist < 40) { var d = S.dist[s.id]; if (!d || d.km > f.dist) return false; }
     if (f.prob && chance(s).p * 100 < f.prob) return false;
+    if (f.renda && (s.renda == null || s.renda < f.renda)) return false;
+    if (f.crime !== 'all' && hasCrime) { var cl = crimeLevel(s); if (cl != null && cl > +f.crime) return false; }
     return true;
   }
 
@@ -127,7 +138,7 @@
 
   // ------------------------------------------------------------------------------------------- map
   var map, dsSchools, dsHome, dsRoute, dsTracts, tractLayer, tractLine, bubbles, labels, popup, tractsLoaded = false;
-  var dsRegions, dsRegionLabels, regionFill, regionLine, regionLabel;
+  var dsRegions, dsRegionLabels, regionFill, regionLine, regionLabel, dsCrime, crimeFill, crimeLine, crimeGeo = null, popupOnSchool = false;
 
   function getKey() {
     return fetch(CFG.mapsConfigUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { S.key = j.key; return j.key; });
@@ -145,9 +156,21 @@
       dsHome = new atlas.source.DataSource();
       dsRoute = new atlas.source.DataSource();
       map.sources.add([dsTracts, dsSchools, dsHome, dsRoute]);
-      tractLayer = new atlas.layer.PolygonLayer(dsTracts, null, { fillOpacity: 0.62, fillColor: 'transparent', visible: false });
+      tractLayer = new atlas.layer.PolygonLayer(dsTracts, null, { fillOpacity: 1 - S.tr.choro / 100, fillColor: 'transparent', visible: false });
       tractLine = new atlas.layer.LineLayer(dsTracts, null, { strokeColor: 'rgba(5,219,242,0.25)', strokeWidth: 0.5, visible: false });
       map.layers.add([tractLayer, tractLine], 'labels');
+      dsCrime = new atlas.source.DataSource(); map.sources.add(dsCrime);
+      crimeFill = new atlas.layer.PolygonLayer(dsCrime, null, { fillColor: 'transparent', fillOpacity: 1 - S.tr.crime / 100, visible: false });
+      crimeLine = new atlas.layer.LineLayer(dsCrime, null, { strokeColor: 'rgba(255,224,138,0.55)', strokeWidth: 0.8, visible: false });
+      map.layers.add([crimeFill, crimeLine], 'labels');
+      map.events.add('mousemove', crimeFill, function (e) {
+        if (!e.shapes || !e.shapes.length || popupOnSchool) return;
+        var p = e.shapes[0].getProperties ? e.shapes[0].getProperties() : e.shapes[0].properties;
+        popup.setOptions({ position: e.position, content: '<div class="popup"><b>' + esc(p.nome || t('cr.noname')) + '</b>' + nf(p.ocorrencias) + ' ' + esc(t('cr.reports')) + '<br>' +
+          (p.taxa != null ? nf(p.taxa, 1) + ' ' + esc(t('cr.rate')) : esc(t('cr.norate'))) + '</div>' });
+        popup.open(map);
+      });
+      map.events.add('mouseleave', crimeFill, function () { if (!popupOnSchool) popup.close(); });
       dsRegions = new atlas.source.DataSource(); dsRegionLabels = new atlas.source.DataSource();
       map.sources.add([dsRegions, dsRegionLabels]);
       regionFill = new atlas.layer.PolygonLayer(dsRegions, null, { fillColor: ['get', 'c'], fillOpacity: 0.5, visible: false });
@@ -160,7 +183,7 @@
       bubbles = new atlas.layer.BubbleLayer(dsSchools, null, {
         radius: ['interpolate', ['linear'], ['zoom'], 10, ['case', ['get', 'm'], 5, 3], 15, ['case', ['get', 'm'], 11, 6]],
         color: ['get', 'c'], strokeColor: ['case', ['get', 'sel'], '#ffffff', 'rgba(1,28,64,0.9)'], strokeWidth: ['case', ['get', 'sel'], 3, 1.2],
-        opacity: ['case', ['get', 'm'], 0.95, 0.28], strokeOpacity: ['case', ['get', 'm'], 1, 0.3]
+        opacity: ['case', ['get', 'm'], 0.95, 0.28], strokeOpacity: ['case', ['get', 'm'], 1, 0.3]  // scaled by the school transparency in drawSchools
       });
       labels = new atlas.layer.SymbolLayer(dsSchools, null, {
         iconOptions: { image: 'none' }, filter: ['get', 'm'], minZoom: 13,
@@ -170,22 +193,22 @@
       map.layers.add(new atlas.layer.SymbolLayer(dsHome, null, { iconOptions: { image: 'marker-yellow', allowOverlap: true }, textOptions: { textField: t('home'), offset: [0, -2.6], color: '#fff', haloColor: '#011C40', haloWidth: 1.5 } }));
       popup = new atlas.Popup({ closeButton: false, pixelOffset: [0, -10] });
       map.events.add('mousemove', bubbles, function (e) {
-        var p = e.shapes[0].getProperties(); map.getCanvasContainer().style.cursor = 'pointer';
+        var p = e.shapes[0].getProperties(); map.getCanvasContainer().style.cursor = 'pointer'; popupOnSchool = true;
         popup.setOptions({ position: e.shapes[0].getCoordinates(), content: '<div class="popup"><b>' + esc(p.n) + '</b>' + esc(RI.region(p.r)) + ' · ' + nf(p.p * 100) + '% ' + esc(t('sc.prob').toLowerCase()) + '</div>' });
         popup.open(map);
       });
-      map.events.add('mouseleave', bubbles, function () { map.getCanvasContainer().style.cursor = ''; popup.close(); });
+      map.events.add('mouseleave', bubbles, function () { map.getCanvasContainer().style.cursor = ''; popupOnSchool = false; popup.close(); });
       map.events.add('click', bubbles, function (e) { select(e.shapes[0].getProperties().id, false); });
       map.events.add('click', function (e) {
         if (e.shapes && e.shapes.length) return;
         if (!S.home || confirmMove()) setHome(e.position, coordLabel(e.position));
       });
-      drawSchools(); drawHome(); setChoro(S.choro);
+      drawSchools(); drawHome(); setChoro(S.choro); setCrime(S.crime);
     });
   }
   function confirmMove() { return true; }
 
-  // official SMED regions: white outline + number label, filled at 50% with the same colour as the region bars
+  // official SMED regions: white outline + number label, filled with the colour of the region bars (own transparency)
   var regionsGeo = null;
   function loadRegions() {
     (regionsGeo ? Promise.resolve(regionsGeo) : fetch(CFG.dataUrl + 'regioes.geojson').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }))
@@ -201,9 +224,9 @@
   }
   function drawRegions() {
     if (!regionLine) return;
-    var on = !!S.regionsOn;
-    regionLine.setOptions({ visible: on }); regionLabel.setOptions({ visible: on });
-    regionFill.setOptions({ visible: on && S.choro === 'off' });
+    var on = !!S.regionsOn, o = 1 - S.tr.regions / 100;
+    regionLine.setOptions({ visible: on, strokeOpacity: Math.max(0.35, o) }); regionLabel.setOptions({ visible: on });
+    regionFill.setOptions({ visible: on && o > 0, fillOpacity: o });
   }
   function coordLabel(p) { return p[1].toFixed(4) + ', ' + p[0].toFixed(4); }
   function mapPad() {
@@ -213,6 +236,7 @@
 
   function schoolColor(s, p) {
     if (S.colorBy === 'region') return REGION_COLOR[s.regiao] || '#7a8ca3';
+    if (S.colorBy === 'renda') return s.renda == null ? '#7a8ca3' : RENDA_COLOR[rendaLevel(s.renda)];
     return PROB_COLOR[level(p)];
   }
   function drawSchools() {
@@ -222,6 +246,8 @@
       return new atlas.data.Feature(new atlas.data.Point([s.lon, s.lat]), { id: s.id, n: s.nome, r: s.regiao, p: p, c: schoolColor(s, p), m: matches(s), sel: s.id === S.sel });
     }));
     labels.setOptions({ visible: S.names });
+    var o = 1 - S.tr.schools / 100;
+    bubbles.setOptions({ opacity: ['case', ['get', 'm'], 0.95 * o, 0.28 * o], strokeOpacity: ['case', ['get', 'm'], o, 0.3 * o] });
   }
   function drawHome() {
     if (!dsHome) return;
@@ -236,7 +262,8 @@
     pop: { stops: [300, 500, 750, 1000], fmt: function (v) { return nf(v); } }
   };
   function setChoro(kind) {
-    S.choro = kind; save(); drawRegions();
+    S.choro = kind; save();
+    if (tractLayer) tractLayer.setOptions({ fillOpacity: 1 - S.tr.choro / 100 });
     if (!map || !tractLayer) return legend();
     if (kind === 'off') { tractLayer.setOptions({ visible: false }); tractLine.setOptions({ visible: false }); return legend(); }
     var go = function () {
@@ -259,11 +286,32 @@
       var opt = document.querySelector('#choro option[value="' + k + '"]'); if (opt) opt.disabled = v.length === 0;
     });
   }
+  // crime by neighbourhood (SSP-SP police reports, see build_layers.py): count or rate, coloured by level 1-5
+  function setCrime(kind) {
+    S.crime = kind; save();
+    if (!map || !crimeFill) return renderAll();
+    if (kind === 'off') { crimeFill.setOptions({ visible: false }); crimeLine.setOptions({ visible: false }); return renderAll(); }
+    var go = function () {
+      var k = kind === 't' ? 'nivel_t' : 'nivel_n';
+      crimeFill.setOptions({ visible: true, fillOpacity: 1 - S.tr.crime / 100,
+        fillColor: ['case', ['has', k], ['match', ['get', k], 1, CRIME_COLOR[0], 2, CRIME_COLOR[1], 3, CRIME_COLOR[2], 4, CRIME_COLOR[3], 5, CRIME_COLOR[4], 'rgba(120,140,160,0.25)'], 'rgba(120,140,160,0.25)'] });
+      crimeLine.setOptions({ visible: true });
+      renderAll();
+    };
+    if (crimeGeo) return go();
+    fetch(CFG.dataUrl + 'bairros.geojson').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (g) { crimeGeo = g; dsCrime.add(g); go(); })
+      .catch(function () { crimeGeo = null; renderAll(); });
+  }
+
   function legend(missing) {
     var h = '';
     if (S.colorBy === 'prob') {
       h += '<div><span class="lbl">' + esc(t('leg.prob')) + '</span><div class="cats">' + ['low', 'mid', 'high'].map(function (l) {
         return '<span><i class="dot" style="background:' + PROB_COLOR[l] + '"></i>' + esc(t('lv.' + l)) + '</span>'; }).join('') + '</div></div>';
+    } else if (S.colorBy === 'renda') {
+      h += '<div><span class="lbl">' + esc(t('leg.renda')) + '</span><div class="ramp">' + RENDA_COLOR.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
+        '</div><div class="ticks">' + rendaStops.map(function (v) { return '<span>R$ ' + nf(v / 1000, 1) + 'k</span>'; }).join('') + '</div></div>';
     } else {
       h += '<div><span class="lbl">' + esc(t('leg.regions')) + '</span><div class="cats regs">' + REGION_ORDER.map(function (r) { return '<span title="' + esc(RI.region(r)) + '"><i class="dot" style="background:' + REGION_COLOR[r] + '"></i>' + esc(RI.region(r)) + '</span>'; }).join('') + '</div></div>';
     }
@@ -274,6 +322,12 @@
         h += '<div><span class="lbl">' + esc(t('m.ch.' + S.choro)) + '</span><div class="ramp">' + PAL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
           '</div><div class="ticks">' + st.stops.map(function (v) { return '<span>' + esc(st.fmt(v)) + '</span>'; }).join('') + '</div></div>';
       }
+    }
+    if (S.crime !== 'off' && crimeGeo) {
+      var cm = S.meta.crime || {};
+      h += '<div><span class="lbl">' + esc(t('leg.crime', { m: t('m.cr.' + S.crime), a: cm.from || '', b: cm.to || '' })) + '</span><div class="cats">' +
+        CRIME_COLOR.map(function (c, i) { return '<span><i class="dot" style="background:' + c + '"></i>' + esc(t('cl.' + (i + 1))) + '</span>'; }).join('') +
+        '</div><span class="hint">' + esc(t('leg.crime.note')) + '</span></div>';
     }
     $('legend').innerHTML = h;
   }
@@ -384,6 +438,8 @@
     $('fDistV').textContent = !S.home ? '(' + t('f.dist.need') + ')' : S.f.dist >= 40 ? t('f.any') : '≤ ' + S.f.dist + ' km';
     $('fDist').disabled = !S.home;
     $('fProbV').textContent = S.f.prob ? '≥ ' + S.f.prob + '%' : t('f.any');
+    $('fRendaV').textContent = S.f.renda ? 'R$ ' + nf(S.f.renda) : t('f.any');
+    $('fCrimeF').hidden = !hasCrime;
     document.querySelectorAll('.seg[data-f] button').forEach(function (b) { b.setAttribute('aria-pressed', String(S.f[b.parentNode.dataset.f] === b.dataset.v)); });
     document.querySelectorAll('#fRegion button').forEach(function (b) { b.setAttribute('aria-pressed', String(S.f.regions.indexOf(b.dataset.r) >= 0)); });
   }
@@ -423,6 +479,9 @@
       '<dl><dt>' + esc(t('sc.teachers')) + '</dt><dd>' + nf(s.docentes) + '</dd><dt>' + esc(t('sc.rooms')) + '</dt><dd>' + nf(s.salas) + '</dd><dt>' + esc(t('sc.classes')) + '</dt><dd>' + nf(s.turmas) + '</dd>' +
       '<dt>' + esc(t('sc.students')) + '</dt><dd>' + nf(s.matriculas) + '</dd><dt>' + esc(t('sc.integral')) + '</dt><dd>' + nf(s.pctIntegral) + '%</dd>' +
       '<dt>' + esc(t('sc.ideb')) + '</dt><dd>' + (ideb(s) != null ? nf(ideb(s), 1) : '–') + '</dd><dt>' + esc(t('sc.inse')) + '</dt><dd>' + inse + '</dd>' +
+      '<dt>' + esc(t('sc.renda')) + '</dt><dd>' + (s.renda != null ? 'R$ ' + nf(s.renda) : '–') + '</dd>' +
+      (s.crimeN != null ? '<dt>' + esc(t('sc.crime')) + '</dt><dd>' + esc(s.bairroSsp || '') + ': ' + nf(s.crimeN) + ' ' + esc(t('cr.reports')) +
+        (s.crimeT != null ? ' · ' + nf(s.crimeT, 1) + ' ' + esc(t('cr.rate')) : '') + ' (' + esc(t('cl.' + (crimeLevel(s) || s.crimeLvN))) + ')</dd>' : '') +
       '<dt>' + esc(t('sc.dist')) + '</dt><dd>' + esc(distText(s)) + '</dd></dl>' +
       (S.notes[s.id] ? '<p class="aiout">' + esc(S.notes[s.id]) + '</p>' : '') +
       '<div class="acts">' + (pos ? '<span class="tag">' + esc(t('sc.pos', { p: pos })) + '</span>' : '') +
@@ -464,11 +523,11 @@
     $('aiOut').hidden = false; $('aiOut').textContent = t('rank.ai.busy', { n: base.length });
     var payload = {
       lang: RI.lang, criteria: S.crit, weights: S.w,
-      filters: { regions: S.f.regions, integral: S.f.integral, creche: S.f.creche, afterFerry: S.f.balsa, minClassrooms: S.f.rooms, maxKm: S.home ? S.f.dist : null, minChance: S.f.prob },
+      filters: { regions: S.f.regions, integral: S.f.integral, creche: S.f.creche, afterFerry: S.f.balsa, minClassrooms: S.f.rooms, maxKm: S.home ? S.f.dist : null, minChance: S.f.prob, minIncome: S.f.renda || null, maxCrimeLevel: S.f.crime === 'all' ? null : +S.f.crime },
       schools: base.map(function (id) {
         var s = S.byId[id], d = S.dist[id];
         return { id: id, name: s.nome, region: RI.region(s.regiao), km: d ? Math.round(d.km * 10) / 10 : null, min: d && d.min != null ? Math.round(d.min) : null, chance: Math.round(chance(s).p * 100),
-          ideb: ideb(s), inse: s.inse, fullTime: !!s.integral, dayCare: !!s.creche, dayCareOnly: !!s.soCreche, afterFerry: !!s.posBalsa, classrooms: s.salas, teachers: s.docentes,
+          ideb: ideb(s), inse: s.inse, fullTime: !!s.integral, dayCare: !!s.creche, dayCareOnly: !!s.soCreche, afterFerry: !!s.posBalsa, classrooms: s.salas, teachers: s.docentes, income: s.renda, crimeLevel: crimeLevel(s),
           stages: [s.creche && 'creche', s.pre && 'pre', s.fundAI && 'early', s.fundAF && 'final', s.eja && 'eja'].filter(Boolean).join(','), match: matches(s), ruleRank: base.indexOf(id) + 1 };
       })
     };
@@ -514,7 +573,7 @@
       var wb = new ExcelJS.Workbook(); wb.creator = 'Remoção SBC'; wb.created = new Date();
       var ws = wb.addWorksheet(t('x.sheet'), { views: [{ state: 'frozen', ySplit: 3 }] });
       var cols = [['x.order', 8], ['x.code', 12], ['x.school', 44], ['x.region', 16], ['x.bairro', 22], ['x.addr', 36], ['x.km', 13], ['x.minutes', 14], ['x.prob', 14], ['x.probsrc', 16],
-        ['sc.teachers', 14], ['sc.rooms', 12], ['k.integral', 12], ['f.creche', 10], ['f.balsa', 10], ['sc.ideb', 9], ['x.inse', 9], ['x.match', 12], ['x.note', 50]];
+        ['sc.teachers', 14], ['sc.rooms', 12], ['k.integral', 12], ['f.creche', 10], ['f.balsa', 10], ['sc.ideb', 9], ['x.inse', 9], ['x.renda', 14], ['x.crime', 16], ['x.match', 12], ['x.note', 50]];
       ws.columns = cols.map(function (c) { return { width: c[1] }; });
       ws.mergeCells(1, 1, 1, cols.length); ws.getCell('A1').value = t('title');
       ws.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } }; ws.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF011C40' } };
@@ -526,7 +585,7 @@
       S.order.forEach(function (id, i) {
         var s = S.byId[id], d = S.dist[id], c = chance(s), yn = function (b) { return t(b ? 'yes' : 'no'); };
         var row = ws.addRow([i + 1, s.id, s.nome, RI.region(s.regiao), s.bairro, s.endereco, d ? Math.round(d.km * 10) / 10 : null, d && d.min != null ? Math.round(d.min) : null,
-          Math.round(c.p * 100), t(c.official ? 'x.off' : 'x.est'), s.docentes, s.salas, yn(s.integral), yn(s.creche), yn(s.posBalsa), ideb(s), s.inse, yn(matches(s)), S.notes[id] || '']);
+          Math.round(c.p * 100), t(c.official ? 'x.off' : 'x.est'), s.docentes, s.salas, yn(s.integral), yn(s.creche), yn(s.posBalsa), ideb(s), s.inse, s.renda != null ? s.renda : null, s.crimeN != null ? s.crimeN : null, yn(matches(s)), S.notes[id] || '']);
         if (i % 2) row.eachCell(function (cell) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F7FD' } }; });
       });
       ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: cols.length } };
@@ -589,13 +648,14 @@
       g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.f[g.dataset.f] = b.dataset.v; save(); renderAll(); } });
     });
     $('fRooms').max = roomsMax;
-    [['fRooms', 'rooms'], ['fDist', 'dist'], ['fProb', 'prob']].forEach(function (p) {
+    $('fRenda').max = Math.max(1000, Math.ceil(rendaMax / 250) * 250);
+    [['fRooms', 'rooms'], ['fDist', 'dist'], ['fProb', 'prob'], ['fRenda', 'renda']].forEach(function (p) {
       $(p[0]).value = S.f[p[1]];
       $(p[0]).addEventListener('input', function () { S.f[p[1]] = +this.value; save(); renderAll(); });
     });
     $('fReset').addEventListener('click', function () {
-      S.f = { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0 };
-      $('fRooms').value = 0; $('fDist').value = 40; $('fProb').value = 0; save(); renderAll();
+      S.f = { regions: [], integral: 'all', creche: 'all', balsa: 'all', rooms: 0, dist: 40, prob: 0, renda: 0, crime: 'all' };
+      $('fRooms').value = 0; $('fDist').value = 40; $('fProb').value = 0; $('fRenda').value = 0; save(); renderAll();
     });
 
     $('weights').innerHTML = ['dist', 'prob', 'ideb', 'size'].map(function (k) {
@@ -640,7 +700,17 @@
     });
 
     $('colorBy').value = S.colorBy;
-    $('colorBy').addEventListener('change', function () { S.colorBy = this.value; save(); drawSchools(); drawRegions(); legend(); });
+    $('colorBy').addEventListener('change', function () { S.colorBy = this.value; save(); drawSchools(); legend(); });
+    $('crimeL').value = S.crime;
+    if (!hasCrime) Array.prototype.forEach.call($('crimeL').options, function (o) { if (o.value !== 'off') o.disabled = true; });
+    $('crimeL').addEventListener('change', function () { setCrime(this.value); });
+    [['opSchools', 'schools', function () { drawSchools(); }], ['opChoro', 'choro', function () { if (tractLayer) tractLayer.setOptions({ fillOpacity: 1 - S.tr.choro / 100 }); }],
+     ['opRegions', 'regions', function () { drawRegions(); }], ['opCrime', 'crime', function () { if (crimeFill) crimeFill.setOptions({ fillOpacity: 1 - S.tr.crime / 100 }); }]].forEach(function (x) {
+      var el = $(x[0]), out = el.nextElementSibling;
+      el.value = S.tr[x[1]]; out.textContent = S.tr[x[1]] + '%';
+      el.setAttribute('aria-label', t('m.op'));
+      el.addEventListener('input', function () { S.tr[x[1]] = +this.value; out.textContent = this.value + '%'; save(); x[2](); });
+    });
     $('regionsOn').checked = !!S.regionsOn;
     $('regionsOn').addEventListener('change', function () { S.regionsOn = this.checked; save(); drawRegions(); });
     $('choro').value = S.choro;
